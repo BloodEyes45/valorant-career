@@ -1,0 +1,45 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harita galeri • Career</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vw;background:#07111e;color:#eff7ff;font:16px "Segoe UI",sans-serif;max-width:1500px}nav,header{display:flex;justify-content:space-between;align-items:center;gap:14px}a,small{color:#51e2cb;text-decoration:none}small{letter-spacing:.14em}h1{margin:6px 0 20px}main{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}button,dialog{background:#101f31;color:inherit;border:1px solid #304158;border-radius:12px;padding:12px;font:inherit}button{cursor:pointer}button:hover{border-color:#51e2cb}canvas,img{display:block;width:100%;object-fit:contain;aspect-ratio:1;margin-top:10px}dialog{width:min(90vw,83vh);overflow:auto}dialog::backdrop{background:#020610db}
+</style><body><nav><small>CAREER / HARİTALAR</small><a href="index.html">Oyuna dön ↗</a></nav><h1>Harita galerisi</h1><main></main>
+<dialog><header><strong></strong><button id="compare">Orijinal</button><button onclick="this.closest('dialog').close()">Kapat ×</button></header><div></div></dialog>
+<script src="js/util.js"></script><script src="js/maps.js"></script><script src="js/passages.js"></script><script src="js/paths.js?v=18"></script><script src="js/relief.js?v=22"></script><script src="js/navigation.js?v=22"></script><script src="js/detail.js?v=22"></script>
+<script>
+const dialog=document.querySelector('dialog');
+for(const m of Object.values(MAPS)){
+ const card=document.createElement('button'),cv=document.createElement('canvas');
+ card.innerHTML='<header><b>'+m.name+'</b><small>'+m.siteIds.join(' · ')+'</small></header>';
+ const ref=new Image();
+ ref.src=m.schematic?schematicImage(m):'assets/minimaps/'+m.name.toLowerCase()+'.png';
+ ref.alt=m.name;
+ const info=document.createElement('p');
+ info.style='font:13px Segoe UI;color:#b9cdda;text-align:left;margin:10px 0 0';
+ info.textContent=[...m.links,...m.gates].map(a=>Passages.labels[a.kind]+' · '+a.name).join(' / ')||'Standart yürüyüş yolları';
+ info.textContent=m.relief.boxes.length+' siper · '+m.relief.windows.length+' pencere (turkuaz) · Turuncu 1,1 m · Mavi 1,95 m · Yeşil 2,6 m · '+info.textContent;
+ cv.width=cv.height=1024;
+ card.disabled=true;
+ ref.onload=()=>{
+   cv.getContext('2d').drawImage(DetailedMap.render(m,ref),0,0);
+   const ctx=cv.getContext('2d');ctx.save();ctx.translate(m.img.ox,m.img.oy);Relief.draw(ctx,m,m.img.cs);ctx.restore();
+   card.disabled=false
+ };
+ ref.onerror=()=>{card.querySelector('small').textContent='Görsel bulunamadı'};
+ card.append(cv,info);document.querySelector('main').append(card);
+ card.onclick=()=>{
+  const btn=document.querySelector('#compare'),zoom=ref.cloneNode();
+  const panel=dialog.querySelector('div');
+  dialog.querySelector('strong').textContent=m.name;
+  const detail=cv.cloneNode();
+  detail.getContext('2d').drawImage(cv,0,0);
+  panel.replaceChildren(detail,info.cloneNode(true));
+  btn.textContent='Orijinal';
+  btn.onclick=()=>{
+    if(panel.firstChild===detail){
+      detail.replaceWith(zoom);btn.textContent='Detaylı'
+    }else{zoom.replaceWith(detail);btn.textContent='Orijinal'}
+  };
+  dialog.showModal()
+ }
+}
+</script></body></html>

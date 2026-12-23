@@ -1,0 +1,53 @@
+.rail-icon{width:18px;height:18px;vertical-align:middle;margin-right:10px;opacity:.78}
+.nav-btn.on .rail-icon{opacity:1;filter:brightness(1.5)}
+.nav-btn span:first-child{display:flex;align-items:center}
+.crest{flex-shrink:0}
+.crest .badge-art.light-plate{background:#f4f7fb;border-radius:18%;padding:7%;filter:none}
+.crest.big .badge-art.light-plate{padding:8%}
+.road-item.cur .road-sub{color:#7af0d6;font-weight:700}
+.road-item.done .road-sub{color:#bed1df}
+.modal:has(.archive){max-width:920px}
+.archive button{float:right}
+.archive td,.archive th{white-space:nowrap}
+.logbook .btn{margin-bottom:12px}
+.negotiation{border-left:3px solid #64e8cf}
+.negotiation button{margin:3px}
+.draft-grid button.banned{opacity:1;filter:none}
+.draft-grid .banned img{opacity:.36;filter:grayscale(1)}
+.draft-grid button.banned b{text-decoration:line-through;color:#b2bfce}
+.draft-grid button small{position:absolute;top:2px;left:2px;color:#78ffda;font-weight:700;background:#071120ed;padding:3px 5px;border-radius:4px;font-size:12px}
+.draft-grid button.banned small{color:#ffb6b8}
+.draft-grid button.picked:before{display:none}
+.draft-grid button:disabled{cursor:default}
+.wide .live-side.expanded{position:fixed;display:block;inset:7vh auto 18vh 2vw;width:min(560px,92vw);height:75dvh;z-index:10;box-shadow:0 10px 50px #01060ddb}
+.wide .live-side.expanded .live-feed{height:100%;padding:12px;background:#0d1926fa;border:1px solid #6495a8}
+.expanded .fl{font-size:15px;line-height:1.55}
+@media(max-width:1200px){
+ .hub .table td,.hub .table th,.archive .table td,.archive .table th{font-size:14px;padding:9px 7px}
+ .hub .muted.small,.hub .road-sub,.hub .smallb,.hub .style-card span,.hub .hstat span,.hub .table .role,.hub .nav-btn{font-size:13px;line-height:1.45}
+ .hub .cols{grid-template-columns:minmax(0,1fr)}
+ .hub .col-main,.hub .col-side,.hub .card{min-width:0}
+ .hub .table-wrap{overflow-x:auto}
+ .hub .nav-btn{padding:8px 5px}
+ .hub .rail-brand{padding:5px 4px 10px}
+ .hub .sidenav{gap:2px}
+ .hub .side-foot{padding-top:6px}
+ .wide .live-controls{gap:4px}
+ .wide .live-controls .btn{padding:5px 7px}
+ .wide .fl{font-size:13px}
+ .wide .expanded .fl{font-size:15px}
+ .hub .hstat.wide{display:block;max-width:260px}
+}
+@media(min-width:761px) and (max-height:620px){
+ .briefing .draft-grid img.map-art{height:25px}
+ .briefing .draft-grid b{padding:2px}
+ .prematch .draft p{margin:4px 0}
+ .prematch .draft .coach{padding:4px 0}
+ .prematch .pb-maps button{padding:4px 7px}
+ .prematch .pb-players label{padding:3px 8px}
+ .prematch .pb-players{gap:4px}
+ .prematch .playbook small{font-size:12px}
+ .prematch .draft h3,.prematch .pb-head h3{font-size:16px}
+ .prematch .pm-names{font-size:16px}
+ .prematch .btn.big{font-size:14px}
+}

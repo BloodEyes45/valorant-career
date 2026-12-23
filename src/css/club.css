@@ -1,0 +1,26 @@
+﻿.club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.club-grid .card,.draft{background:linear-gradient(125deg,#192b3c,#101a29);border:1px solid #2c4356;border-radius:14px;margin:0;padding:20px}
+.club-row,.coach{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:9px 0}
+.club-row,.fan{border-top:1px solid #ffffff14}
+.club-row .ovr{margin-left:auto}
+.fan{padding:14px 0}
+.fan b{color:#78f1db}
+.fan p{margin:6px 0 0;color:#c2d1dc}
+.jersey{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:168px;height:146px;margin:10px auto;background:linear-gradient(115deg,#ffffff44,transparent 45%,#0005),var(--cloth);clip-path:polygon(31% 0,43% 0,50% 10%,57% 0,69% 0,100% 19%,88% 44%,78% 38%,78% 100%,22% 100%,22% 38%,12% 44%,0 19%);color:white;text-shadow:0 2px 4px #000;letter-spacing:2px}
+.jersey.striped{background:repeating-linear-gradient(110deg,#0a142388 0 13px,transparent 13px 27px),var(--cloth)}
+.draft{text-align:center;margin:18px 0}
+.draft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px}
+.draft-grid button{color:#eee;position:relative;background:#08101b;border:1px solid #405971;border-radius:8px;cursor:pointer;padding:0;overflow:hidden}
+.draft-grid img.map-art{width:100%;height:68px;object-fit:cover;display:block}
+.draft-grid b{display:block;padding:6px}
+.draft-grid button:hover,.draft-grid button.picked{border-color:#4ef4c8;color:#4ef4c8}
+.draft-grid .banned{opacity:.38;filter:grayscale(1);text-decoration:line-through}
+.draft-grid .picked:before{content:'✓';position:absolute;right:4px;top:4px;background:#052d2e;padding:3px 6px;border-radius:50%}
+.coach{justify-content:center}
+.coach select{background:#0b1726;border:1px solid #466174;color:white;border-radius:8px;padding:8px}
+#loadouts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0;font-size:12px}
+#loadouts div{background:#112737;border-left:2px solid #5cd8d2;padding:7px;overflow-wrap:anywhere}
+#loadouts img{float:left;margin-right:7px}
+#loadouts span,#loadouts small{display:block;color:#c0ceda}
+#loadouts small{color:#85edd3}
+@media(max-width:640px){#loadouts{grid-template-columns:repeat(3,minmax(0,1fr))}.draft{padding:10px}.draft-grid{grid-template-columns:repeat(3,1fr)}.draft-grid img.map-art{height:46px}}

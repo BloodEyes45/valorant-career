@@ -1,0 +1,68 @@
+﻿:root{--bg:#090f19;--panel:#131f2e;--line:#294052;--muted:#a3b6c7;--radius:10px}
+.mark{display:inline-block;background:var(--accent);width:24px;height:18px;clip-path:polygon(0 0,50% 64%,100% 0,100% 45%,58% 100%,40% 100%,0 45%);vertical-align:middle;margin-right:11px}
+.home .topbar{margin:6px 0 22px}
+.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;background:#101b28;border:1px solid var(--line)}
+#panorama,.stage:after,.arena img.map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.stage:after{content:'';z-index:-1;background:linear-gradient(90deg,#091421fa,#091421ad 35%,transparent 80%),linear-gradient(0deg,#07101dbb,transparent 53%)}
+.pitch{padding:clamp(28px,4vw,58px)}
+.eyebrow,.locator,.path small{font:700 12px Consolas,monospace;letter-spacing:2px;color:#74efdb}
+.pitch h1{font:1000 clamp(54px,7vw,102px)/.92 'Arial Black','Segoe UI',sans-serif;letter-spacing:-.055em;margin:22px 0;transform:skewX(-6deg);color:#fff8ec}
+.pitch em{color:#ff5263;font-style:normal}
+.pitch p{font-weight:600;color:#d4e0ed}
+.locator{position:absolute;right:20px;bottom:20px;color:white;text-transform:uppercase;background:#071522bc;padding:9px 14px}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0 30px}
+.path,.arena{position:relative;cursor:pointer;color:inherit;text-align:left;border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:.2s}
+.path{padding:22px 55px 22px 25px;background:linear-gradient(115deg,#152536,#192937 70%,#214649)}
+.path:last-child{background:linear-gradient(115deg,#152536,#202737 70%,#502636)}
+.path:last-child small{color:var(--accent2)}
+.path strong{display:block;font-size:24px;margin:5px 0}
+.path span{color:#bfcede;font-size:14px}
+.path i{position:absolute;right:23px;top:21px;font:26px Arial}
+.path:hover,.arena:hover,.team-card:hover{transform:translateY(-3px);border-color:#91c4d9}
+.arenas{display:grid;grid-template-columns:repeat(11,1fr);gap:7px;margin:12px 0 28px}
+.arena{isolation:isolate;height:84px;background:transparent;padding:0}
+.arena span{display:block;position:absolute;bottom:0;width:100%;padding:20px 0 9px;background:linear-gradient(transparent,#051020ef);font-weight:700;text-align:center}
+.arena[aria-pressed=true]{border:2px solid #74efdb}
+.next-card{background:linear-gradient(#0c1625cf,#0c1625f5),url(../assets/maps/abyss.jpg) center/cover}
+.formline,.mapline{display:flex;align-items:center;gap:7px}
+.formline h3{margin:0 auto 0 0}
+.formline b{padding:4px 7px;border-radius:4px;font-size:12px}
+.victory{background:#123f39;color:#79ffda}
+.loss,.save-warning{background:#502335;color:#ffacb3}
+.save-warning{text-align:center;padding:10px}
+.logbook summary{cursor:pointer;padding:12px 0;border-top:1px solid var(--line)}
+.logbook small{float:right;color:var(--muted)}
+.results-scroll{max-height:280px;overflow:auto}
+.mapline{padding:6px 10px;background:#0d1722;justify-content:space-between}
+.mapline progress{width:45%;accent-color:#54dfbe}
+button:focus-visible,summary:focus-visible{outline:3px solid #83efe0;outline-offset:2px}
+@media(max-width:900px){.arenas{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:620px){.paths{grid-template-columns:1fr}.arenas{grid-template-columns:repeat(3,1fr)}.pitch{padding:32px 18px 62px}.locator{bottom:10px}.logbook small{display:block;float:none}.home .brand{font-size:12px;letter-spacing:1px}.path{padding:16px 45px 16px 18px}.path strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.crest,.portrait{position:relative;display:inline-flex;flex:none}
+.portrait{width:36px;height:36px;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at center top,#446078,#112031)}
+.portrait.big{width:104px;height:104px}
+.portrait img.av,.portrait .profile-art,.crest .profile-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.profile-art{opacity:0;pointer-events:none}
+.profile-art.ready{opacity:1}
+.crest .badge-art{object-fit:contain;object-position:center;filter:drop-shadow(0 2px 3px #0008)}
+.crest:has(.ready) svg,.portrait:has(.ready) img.av{visibility:hidden}
+.atlas{margin-bottom:14px}
+.atlas summary{cursor:pointer;font-size:17px;font-weight:700}
+.atlas[open] summary{margin-bottom:18px}
+.atlas .input{max-width:360px}
+#board{display:grid;grid-template-columns:minmax(0,1.25fr) 1fr;gap:28px;align-items:center}
+.floor{position:relative;background:repeating-linear-gradient(0deg,#283f522e 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#283f522e 0 1px,transparent 1px 28px),#091523;border:1px solid var(--line);border-radius:12px}
+.floor img{display:block;width:100%;filter:sepia(.4) hue-rotate(155deg) saturate(1.6) brightness(.82)}
+.pin,.map-info b{background:#0e1926;color:#fff;border:1px solid currentColor;padding:4px 6px;border-radius:6px;font:800 12px Consolas,monospace}
+.pin{position:absolute;transform:translate(-50%,-50%);box-shadow:0 2px 9px #0009}
+.atlas .atk{color:#ff8190}.atlas .def{color:#62e7e1}.atlas .site{color:#ffd369;font-size:16px}.atlas .mid{color:#c7ddfc}
+.map-info h2{font-size:36px;margin:8px 0}
+.map-info p{margin:20px 0}
+.club-heading{display:flex;align-items:center;gap:15px;margin:20px 0}
+.lineup-gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:15px}
+.lineup-gallery article{display:grid;gap:4px;padding:10px;background:#0c1725;border-radius:10px}
+.lineup-gallery .portrait{width:100%;aspect-ratio:1;height:auto}
+.lineup-gallery b{font-size:17px;overflow-wrap:anywhere}
+.lineup-gallery small{color:var(--muted)}
+@media(max-width:700px){#board{grid-template-columns:1fr}.lineup-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.pin{padding:2px;font-size:10px}}

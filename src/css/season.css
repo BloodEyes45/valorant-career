@@ -1,0 +1,32 @@
+.release,.filmbar,.hq,.formline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.release{margin-left:auto}.release button:first-child{color:#77f7dc;background:#113037;border-color:#226458}.release i{display:inline-block;width:8px;height:8px;background:#ff576d;border-radius:50%;box-shadow:0 0 10px #ff4059;margin-right:6px}.release a{text-decoration:none}
+.home .stage{border-radius:18px;border:1px solid #384660;box-shadow:0 18px 45px #02091144}.home .path{background:linear-gradient(112deg,#182d40,#0f1a2a);border:1px solid #2b435b;border-radius:12px;transition:.2s}.home .path:hover{transform:translateY(-3px);border-color:#52edcc}.home .arena[aria-pressed=true]{outline:2px solid #61ebcb;outline-offset:2px}
+.updates article,.hq{padding:15px;border-radius:12px;border:1px solid #2b4056;background:linear-gradient(125deg,#182a3b,#0d1724);margin-bottom:9px}.updates article{display:flex;gap:16px}.updates p{margin:4px 0 0;color:#bdcddf;font-size:14px;line-height:1.5}.updates small,.hq small,.metrics b{color:#5ce6cc}.hq{justify-content:space-between;border-left:3px solid #55e0c7}.hq h3{margin:4px 0 0}.formline{justify-content:space-between}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}.metrics span{background:#132333;padding:8px 12px;border-radius:5px}.metrics b{float:right}
+.filmcv{display:block;margin:8px auto;width:min(100%,54vh);background:#0a1420}.filmbar select{padding:6px;border-radius:5px;background:#192e42;color:white}.modal:has(.filmcv),.modal:has(.updates){width:min(92vw,740px);max-width:92vw;max-height:92vh;overflow:auto}.modal .formline{position:sticky;top:0;background:#122131;z-index:2;padding:8px 12px;border-radius:8px;margin-bottom:12px}
+.dawn body,.dawn .page{background:#243449}.dawn :is(.card,.path,.modal,.topbar,.hq,.updates article){background:#f0f5fa;color:#142635;border-color:#b9cedb}.dawn :is(.card,.path,.modal,.hq) :is(h3,h2,small,p,td,th,.muted,span:not(.btn,.crest,.chip,.role)){color:#263f53}.dawn .brand{color:#142635}.dawn .modal .formline h2{color:white}.dawn .metrics span{background:#dae7ed}.dawn .metrics b{color:#036851}
+@media(max-width:1080px){.home .topbar{flex-wrap:wrap;height:auto;gap:8px}.release{margin-left:0}.table td,.table th,.card p{font-size:13px}.release .btn{font-size:12px}.hq{padding:10px}.modal{max-height:94vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.home *{transition:none!important}}
+/* Career desk and replay analytics */
+.trend{display:flex;align-items:end;gap:3px;height:56px;padding:6px 8px;border-bottom:1px solid #557488;background:#0b1929;margin:8px 0 18px}
+.trend i{flex:1;max-width:44px;background:linear-gradient(#5ff4ca,#278e99);border-radius:3px 3px 0 0}
+.social-post{padding:14px 16px;border-left:3px solid #49dac4;background:#172b40;border-radius:6px;margin:10px 0}
+.social-post small{color:#80cabe}.social-post p{margin:7px 0;line-height:1.5}
+#film-report table{width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#film-report :is(th,td){text-align:right;padding:6px;white-space:nowrap}
+#film-report :is(th,td):first-child{text-align:left}
+#film-report tr:nth-child(even){background:#6c9fc218}
+.dawn :is(.social-post,.modal .formline,.filmbar select,.trend){background:#dce9f2;color:#152c42}
+.dawn .modal .formline h2{color:#152c42}
+.hq h3{font-size:21px;letter-spacing:-.3px}.hq .btn-row{flex-wrap:wrap}
+.home .arenas{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+@media(max-width:760px){
+ .home .arenas{display:flex;overflow-x:auto;padding:4px}.home .arena{flex:0 0 100px}
+ .modal,.modal:has(.filmcv){max-width:97vw;width:97vw;padding:12px;max-height:95dvh;overflow:auto}
+ .modal .filmcv{width:min(100%,60vh)}.filmbar select,.filmbar button,.hq .btn{min-height:38px;font-size:13px}
+ .hq .btn-row{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+ .hq small,.updates p,.club-row,.card p{font-size:14px;line-height:1.45}
+ .club-row,.filmbar,.formline{flex-wrap:wrap;overflow-wrap:anywhere}
+ .metrics{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.metrics span{font-size:13px}
+ .hub-layout>*{min-width:0}.card{max-width:100%;overflow-x:auto}
+ .input,select{max-width:100%}.modal input:not([type=checkbox],[type=range]){font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){.pairing{animation:draw-in .28s ease-out backwards}@keyframes draw-in{from{opacity:0;transform:translateY(-5px)}}}

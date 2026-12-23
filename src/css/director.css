@@ -1,0 +1,45 @@
+.slotbar,.strength,.warning{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 15px;padding:11px 14px;background:#152435;border:1px solid #2c465b;border-radius:9px}
+.strength b{color:#73e7d3}
+.warning{color:#ffce76}
+.extra-games select.input{width:auto;max-width:45%}
+.extra-games{margin-bottom:14px}
+.extra-games small{color:#b9cbd7}
+.club-grid details{padding:10px;border-top:1px solid var(--line)}
+.club-grid summary{cursor:pointer}
+.book{max-height:560px;overflow:auto}
+.book small{display:block;width:100%;color:#abbecb}
+.wide .hud-chip .player-face{position:relative;flex:none;width:min(5vw,9vh);aspect-ratio:1}
+.wide .hud-chip .player-face .portrait,.wide .hud-chip .player-face .av,.wide .hud-chip .player-face .profile-art{display:block;width:100%;height:100%;object-fit:cover}
+.wide .hud-chip .player-face .fl-av{position:absolute;right:-3px;bottom:-4px;width:44%;border:1px solid #94bacd;border-radius:50%;background:#0a1321}
+.wide .readout{line-height:1.18}
+.wide .readout .kda{display:block;color:#f4cf80;font:700 clamp(11px,1.05vw,17px) Consolas}
+.wide .readout strong{font-size:clamp(12px,1vw,18px)}
+.wide .hud-tag{letter-spacing:.5px}
+.wide .hud-chip.dead{opacity:.55}
+.wide .hud-chip.dead .player-face{filter:grayscale(1)}
+.wide .hud-chip.dead .readout strong{text-decoration:line-through}
+.draft-grid button:last-child:nth-child(7){grid-column:span 2}
+@media(max-height:800px){
+ .wide .hud-chip{padding:3px 6px}
+ .wide .readout span,.wide .readout small{font-size:11px}
+ .wide .readout small{margin-bottom:2px}
+ .wide .readout{line-height:1.06}
+ .wide .hud-tag{font-size:11px}
+}
+@media(max-height:640px){
+ .wide .readout span:nth-of-type(2){display:inline}
+ .wide .readout small{display:inline;margin-left:4px}
+ .wide .readout i{margin-top:2px}
+ .wide .hud-chip output{display:none}
+ .wide .readout span,.wide .readout small{font-size:10px}
+ .wide .hud-chips{gap:4px}
+ .wide .coach select,.wide .btn.small{padding:4px}
+ .hub .nav-btn{padding:6px}
+ .prematch .btn-row.center{gap:4px}
+}
+@media(max-width:760px){
+ .wide .readout small,.wide .readout span:nth-of-type(2){display:none}
+ .wide .hud-chip .player-face{width:6vw}
+ .wide .hud-tag{font-size:9px}
+ .wide .readout .kda{font-size:10px}
+}

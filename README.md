@@ -1,22 +1,35 @@
-# Valorant Career · 2.4
+# Valorant Career · 3.0 Beta
 
-Türkçe espor menajerlik oyunu. Bağımsız bir hayran projesidir. Riot Games tarafından desteklenmez. Takımlar, oyuncu adları, markalar ve görseller ilgili hak sahiplerine aittir.
+[Tarayıcıda oyna](https://bloodeyes45.github.io/valorant-career/)
 
-## Çalıştırma
+Türkçe espor menajerlik simülasyonu. Bağımsız bir hayran projesidir. Riot Games tarafından desteklenmez. Takım adları, markalar ve görseller ilgili hak sahiplerine aittir.
 
-Tarayıcıda index.html dosyasını aç. Tek dosyalık dağıtımı kullanıyorsan önce dosyayı indir. Kaynak arşivini kullanıyorsan tüm klasörleri aynı dizine çıkart. Kayıtlar tarayıcıda saklanır. Dosyayı farklı bir dizine taşımadan önce Ayarlar üzerinden kaydını dışa aktar.
+## Oynanış
 
-## Sürüm içeriği
+- Ana menüden oyuncu veya menajer kariyerine başla. Mevcut kadroyu incele ya da Türkiye elemelerinde kendi kulübünü kur.
+- Harita atölyesinde iki nokta seçerek görüşü sına. Duvar çiz, siper yüksekliğini ayarla, kapı, halat ve portal ekle. Harita değişiklikleri aynı tarayıcıdaki kariyerlerde geçerlidir.
+- Menajer panelinden transfer dönemlerini, transfer geçmişini, sosyal akışı, tesisleri ve turnuva eşleşmelerini incele. Oyuncu profilinden IGL talebini yanıtla.
+- Son Maçlar bölümünde aynı oturumda oynanan son detaylı seriyi aç. Bir oyuncuya tıklayarak konumunu işaretle ve istatistiklerini filtrele. Isı haritaları, görüş, KAST ve ekonomi için tekrar ekranını kullan.
+- Kayıtlar tarayıcıya özeldir. Başka bir adrese veya yerel dosyaya geçmeden önce kaydını Ayarlar üzerinden dışa aktar.
 
-- Ana menüde sürüm bildirimi, renk seçimi, görüş testi ve JSON plan çıktısı sunan harita atölyesi.
-- Menajer başlangıcında üç bölgeden iş teklifleri veya mevcut bir Türkiye eleme kontenjanında kendi organizasyonunu oluşturma.
-- Yönetim ekranında sekiz tesis, maç sonrası basın açıklaması, ilk beş sözü ve altı taksitli transfer.
-- Haberler ve Transferler altında gelen teklifler. Kiralık oyuncu ve koçlar en geç sezon sonunda geri döner.
-- Son detaylı serinin tur tekrarları aynı oturumda Son Maçlar alanında izlenebilir. Tekrarlar kayıt boyutu nedeniyle yeniden yükleme sonrası korunmaz.
-- 11 haritada üstten görünüm, simülasyon için yaklaşık yükseklikler ve engeller. EMEA etaplarında sekiz partner ve dört bölgesel eleme bileti.
+## Kapsam
+
+13 harita var. Corrode ve Summit şematik prototiplerdir. Yükseklikler, pencereler ve engeller yaklaşık değerlerdir. Puan, finans, kişilik, haber ve kadro bilgileri oyun amaçlıdır. Bazı portreler eksiktir. Tekrar görüşü, sabit göz yüksekliğinden görüş ışınlarını gösterir. Günlük ilerleme maç gününde durur. Turnuva formatları ve etap süreleri kısmen simüle edilir.
+
+Takvim referansı [VCT EMEA 2027](https://valorantesports.com/tr-TR/news/vct-emea-2027-the-season-explained) ve [VCT etkinlikleri](https://valorantesports.com/tr-TR/event/117286294141178231). Görsel kaynakları src/js/media.js ve src/js/photos.js içinde listelenir.
 
 ## Geliştirme
 
-Kaynak klasöründe Node.js ile node package-release.cjs çalıştırarak dist/index.html üret. Testler için node release-test.cjs, node world-test.cjs, node qualifiers-test.cjs, node passages-test.cjs ve diğer test.cjs dosyalarını çalıştır.
+GitHub deposunda güncel kaynaklar src/ altında. Kök index.html web sürümüdür. Görseller önceki sürümün v2.4.html içindeki veri paketinden okunur. source.zip önceki 2.4 arşividir.
 
-Fotoğraf kaynakları js/media.js ve js/photos.js dosyalarında. Eksik portreler assets/eksikler.txt içinde. Puan, ücret, roller, maç sonuçları ve bazı kadro bilgileri simülasyon amaçlıdır. Bu özel depodaki görselleri yeniden dağıtmadan önce hakları kontrol et.
+Node.js ile src/ içinde sırasıyla çalıştır.
+
+```sh
+node restore-assets.cjs
+node package-release.cjs
+node build-web.cjs
+node audit-v3.cjs
+node smoke.cjs
+```
+
+dist/index.html çevrimdışı bağımsız sürümdür. GitHub Pages için dist/web.html dosyasını kökteki index.html olarak kullan ve v2.4.html dosyasını koru. Yerel proje klasöründe assets zaten varsa ilk adımı atla.

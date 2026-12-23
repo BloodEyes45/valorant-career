@@ -1,0 +1,7 @@
+.cloud-attachments/
+.freebuff/
+dist/
+*.part
+*.zip
+.env*
+*.log

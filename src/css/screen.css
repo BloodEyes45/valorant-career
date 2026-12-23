@@ -1,0 +1,106 @@
+﻿.page.hub{max-width:none;padding:14px 18px 30px}
+.rail-brand{font-weight:900;letter-spacing:2px;padding:14px 10px 23px}
+.rail-brand b{color:var(--accent)}
+@media(min-width:761px){
+ .page.hub{--rail:clamp(164px,14vw,244px);padding-left:calc(var(--rail) + 18px)}
+ .hub .hub-layout{display:block}
+ .hub .sidebar{position:fixed;inset:0 auto 0 0;width:var(--rail);height:100dvh;overflow:auto;border-radius:0;padding:14px;z-index:4}
+ .hub .sidenav{flex-direction:column;flex-wrap:nowrap}
+ .hub .nav-btn{width:100%;padding:clamp(7px,1.55vh,18px) 11px}
+ .hub .side-foot{margin-top:auto}
+}
+.prematch.match-page{max-width:none;padding:1vh 1vw}
+.prematch .match-card{padding:1.3vh 1.2vw;min-height:98dvh;display:flex;flex-direction:column;justify-content:center}
+.prematch .pm-teams,.prematch .pm-names{margin:3px 0}
+.prematch .crest.big{width:clamp(32px,6vh,70px);padding:0}
+.briefing{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.briefing .draft,.playbook.card{margin:0;text-align:left;padding:clamp(10px,1.45vh,18px)}
+.briefing .draft-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.briefing .draft-grid img.map-art{height:clamp(27px,6vh,90px)}
+.briefing .draft-grid b{padding:3px}
+.briefing .draft p{margin:8px 0}
+.briefing .draft .coach{justify-content:flex-start}
+.pb-head,.pb-maps,.pb-players label{display:flex;align-items:center;gap:7px}
+.pb-head{justify-content:space-between;margin-bottom:9px}
+.pb-head h3{margin:0}
+.pb-maps{flex-wrap:wrap;margin-bottom:8px}
+.pb-maps button,.pb-players select{background:#0c1826;color:#d7e5ef;border:1px solid #304459;border-radius:6px;padding:6px 10px;cursor:pointer}
+.pb-maps button[aria-pressed=true]{color:#031b1b;background:#75edd7;font-weight:800}
+.pb-players{display:grid;gap:5px;margin:9px 0}
+.pb-players label{background:linear-gradient(100deg,#233649,#0b1725);padding:4px 11px;border-radius:8px}
+.pb-players img.av{width:clamp(32px,6.2vh,76px);height:auto;aspect-ratio:1}
+.pb-players select{margin-left:auto;min-width:34%}
+.hub .playbook{margin-bottom:16px}
+.match-page.wide{padding:0;max-width:none;height:100dvh;overflow:hidden}
+.wide .live-wrap{height:100%;padding:clamp(5px,1vh,14px) 1vw;display:grid;grid-template-columns:22% minmax(0,1fr) 22%;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:.65vh 1vw;border-radius:0;background:radial-gradient(ellipse at top,#1d3448,#08111b 75%)}
+.wide .live-top,.wide .live-meta,.wide .live-controls,.wide .coach{grid-column:1/-1;margin:0;padding:0;min-width:0}
+.wide .live-top{grid-row:1;line-height:1}
+.wide .live-score{font-size:clamp(23px,4.4vh,50px)}
+.wide .live-team{font-size:clamp(12px,1.25vw,24px)}
+.wide .live-team .crest{width:clamp(24px,4vh,48px)}
+.wide .live-meta{grid-row:2;font-size:12px}
+.wide .coach{grid-row:4}
+.wide .live-controls{grid-row:5}
+.wide .live-wrap>small,.wide .lv-legend,.wide .lv-art{display:none}
+.wide .live-grid,.wide .lv-hud{display:contents}
+.wide .live-map{grid-column:2;grid-row:3;min-height:0;min-width:0;height:100%;padding:3px;overflow:hidden;background:radial-gradient(#162d40,#07121f)}
+.wide #lv-canvas{width:100%;height:100%;max-width:none;object-fit:contain;background:transparent}
+.wide .live-side{grid-column:1;grid-row:4/6;min-height:0}
+.wide .live-side .live-feed{height:100%;min-height:0;flex:1 1 0;padding:3px 7px;font-size:11px}
+.wide .hud-team{grid-row:3;grid-column:1;align-items:stretch;min-height:0;height:100%}
+.wide .lv-hud:not(.reverse) .def,.wide .lv-hud.reverse .atk{grid-column:3}
+.wide .hud-tag{letter-spacing:1.5px;padding:4px;font-size:clamp(10px,1vw,15px)}
+.wide .hud-chips{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));grid-template-columns:100%;gap:1vh;flex:1;min-height:0}
+.wide .hud-chip{width:100%;min-height:0;display:flex;align-items:center;gap:.65vw;padding:.6vw;overflow:hidden;text-align:left;background:linear-gradient(115deg,#203547,#0d1b29);border-left-width:4px}
+.wide .atk .hud-chip{border-left-color:#ff7169}
+.wide .def .hud-chip{border-left-color:#58e0c3}
+.wide .hud-chip img{width:min(5vw,9vh);height:auto;aspect-ratio:1;border-radius:9px}
+.readout{flex:1;min-width:0}
+.readout strong,.wide .readout span,.readout small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.readout strong{font-size:clamp(12px,1.16vw,21px)}
+.wide .readout span,.readout small{font-size:clamp(10px,.85vw,15px);color:#b8ccdc}
+.readout small{color:#78e2ce;margin-bottom:5px}
+.hud-chip output{font:700 clamp(12px,1.25vw,24px) Consolas;color:#fff}
+.wide .coach,.wide .live-controls{grid-column:2/4;justify-content:center;gap:5px}
+.wide .coach select,.wide .btn.small{font-size:12px;padding:5px 9px}
+@media(max-width:900px),(max-height:560px){
+ .wide .hud-chip output,.wide .readout small,.wide .live-controls>.muted{display:none}
+ .wide .hud-chip img{width:min(4vw,7vh)}
+ .wide .hud-chip span{font-size:9px}
+ .wide .live-wrap{grid-template-columns:24% minmax(0,1fr) 24%}
+ .wide .coach,.wide .live-controls{font-size:10px;gap:3px}
+ .wide .coach select,.wide .btn.small{font-size:10px;padding:4px}
+ .wide .hud-tag{padding:0}
+}
+@media(max-width:760px){
+ .briefing{grid-template-columns:1fr}
+ .hub .rail-brand{display:none}
+ .wide .live-side{display:none}
+ .wide .coach,.wide .live-controls{grid-column:1/-1;flex-wrap:wrap}
+}
+@media(max-width:560px){
+ .wide .live-wrap{grid-template-columns:21% 56% 21%;grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ .wide .hud-chip{flex-direction:column;justify-content:center;text-align:center}
+ .wide .hud-chip img{width:9vw}
+ .wide .readout{width:100%;flex:none}
+ .wide .hud-tag{letter-spacing:0}
+ .wide .live-team span:not(.crest){max-width:20vw;overflow:hidden;text-overflow:ellipsis}
+ .wide .live-meta,.wide .live-meta b{font-size:10px}
+ .wide .live-map{align-self:center;height:auto;aspect-ratio:1;width:100%}
+}
+.prematch .match-card{margin-bottom:0}
+@media(min-width:561px){.wide .hud-chip{flex-direction:row}}
+@media(min-width:761px) and (max-height:710px){
+ .prematch .match-card{padding:5px 12px}
+ .prematch .pm-teams{display:none}
+ .prematch .briefing{margin:4px 0}
+ .prematch .btn.big{padding:9px 14px}
+ .prematch .draft-grid img.map-art{height:4.3vh}
+ .prematch .pb-players img.av{width:5.5vh}
+ .prematch .draft>small{display:none}
+ .prematch .draft h3{margin-bottom:6px}
+}
+@media(max-height:620px){
+ .wide .hud-chip{padding:3px}
+ .wide .readout small{display:none}
+}
