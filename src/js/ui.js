@@ -112,7 +112,7 @@ const UI = (function () {
         '<div class="next-teams">' + crest(u, true) + '<span class="vs">VS</span>' + crest(opp, true) + '</div>' +
         '<div class="next-names">' + u.name + ' <span class="muted">vs</span> ' + opp.name + '</div>' +
         '<div class="muted small center-text">' + L('Seçili beş ortalaması', 'Starting five average') + ': ' + avg(myLine) + ' vs ' + avg(oppLine) + '</div>' +
-        '<div class="btn-row center"><button class="btn primary big" data-act="openMatch">' + L('Maç Günü', 'Match Day') + '</button></div></div>';
+        (c.mode==='manager'?'<div class="btn-row center"><button class="btn small" data-act="season" data-id="analyst">Rakip analizi</button><button class="btn small" data-act="season" data-id="presser">Basın toplantısı</button></div>':'')+'<div class="btn-row center"><button class="btn primary big" data-act="openMatch">' + L('Maç Günü', 'Match Day') + '</button></div></div>';
     }
     return '<div class="card next-card"><div class="kicker">' + L('Bu hafta maçın yok', 'No match this week') + '</div>' +
       '<p class="muted small">' + L('Bay geçiyorsun ya da takımın bu turda yarışmıyor. Haftayı ilerletince diğer maçlar simüle edilir.', 'You have a bye or your team is not in this round. Advancing simulates the other matches.') + '</p>' +
@@ -155,6 +155,7 @@ const UI = (function () {
       return '<span class="chip">' + U.esc(y.name) + ' · ' + roleName(y.role) + ' · ' + y.age + ' ' + L('yaş', 'yo') + ' · ' + y.ovr + '/' + y.pot + '</span>';
     }).join('') + '</div>';
     h += awardsBlock(r.awards);
+    if(STATE.career.jobs?.length)return h+'<h3>Yönetim sözleşmeni sonlandırdı</h3><p>Yeni sezonda çalışacağın kulübü seç.</p>'+STATE.career.jobs.map(id=>'<button class="btn" data-act="nextSeason" data-id="'+U.esc(id)+'">'+U.esc(Game.team(id).name)+'</button>').join(' ')+'</div>'
     h += '<div class="btn-row center"><button class="btn primary big" data-act="nextSeason">' + L('Yeni Sezona Başla', 'Start Next Season') + '</button></div></div>';
     return h;
   }

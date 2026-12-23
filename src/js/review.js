@@ -14,17 +14,30 @@ const Review=(()=>{
       (Game.isKeyPlayer(p)?L('Kilit oyuncu +%35','Key player +35%'):L('Standart talep −%10','Standard ask −10%'))+
       L(' · En yakın 5.000 $’a yuvarlanır.',' · Rounded to $5,000.');
   }
-  function send(pid,fee,wage,years,bonus){
+  const rep=p=>['Meridian','Orbit','Northstar'][U.hash(p.id)%3]
+  function send(pid,fee,wage,years,bonus,swap='',pre=false){
     const c=STATE.career,p=Game.pl(pid);
-    if(p?.teamId&&!Season.windowOpen(c))return {ok:false,msg:'Transfer dönemi kapalı. Serbest oyuncularla görüşebilirsin.'};
+    if(!p||p.pre||p.loanOwner)return {ok:false,msg:'Oyuncu için görüşme yapılamıyor.'}
+    if(p.teamId&&!pre&&!Season.windowOpen(c))return {ok:false,msg:'Transfer dönemi kapalı. Serbest oyuncularla görüşebilirsin.'};
     if(!p||p.teamId===c.userTeamId||![fee,wage,years,bonus].every(Number.isSafeInteger)||fee<0||wage<1000||years<1||years>3||bonus<0||bonus>5000)
       return {ok:false,msg:L('Teklif tutarlarını kontrol et.','Check the offer amounts.')};
-    if(Math.ceil(fee*.55)>c.budget&&fee>0)return {ok:false,msg:L('Bütçe yetersiz.','Insufficient funds.')};
+    if(pre){
+      if(swap||!p.teamId||p.contract!==1||p.age>=33||c.phase==='offseason'||p.teamId===c.userTeamId)return {ok:false,msg:'Ön anlaşma yapılamıyor.'}
+      if(c.players.filter(a=>a.teamId===c.userTeamId).length+Desk.reserved(c)>=8)return {ok:false,msg:'Kadron dolu.'}
+      const need=Math.ceil(Game.wageFor(p.ovr,p.age)*(1+Season.trait(p,'loyalty')*.002)/100)*100
+      if(wage<need||wage*2>c.budget)return {ok:false,msg:'Beklenen aylık ücret '+U.money(need)+' · İmza primi iki maaş.'}
+      Office.post(c,-wage*2,'Ön anlaşma · '+p.name)
+      p.pre={to:c.userTeamId,wage,years,bonus}
+      c.talks=(c.talks||[]).filter(t=>t.pid!==pid)
+      Game.save();return {ok:true,msg:'Sezon sonunda kadroya katılacak.'}
+    }
+    if(swap&&Game.pl(swap)?.teamId!==c.userTeamId)return {ok:false,msg:'Takas oyuncusu uygun değil.'}
+    if(Math.ceil((fee-(swap?Game.valueFor(Game.pl(swap))*.8:0))*.55)>c.budget&&fee>0)return {ok:false,msg:L('Bütçe yetersiz.','Insufficient funds.')};
     const talks=c.talks??=[];
     const prior=talks.find(x=>x.pid===pid);
     if(prior&&!ready(prior))return {ok:false,msg:L('Yanıt bekleniyor.','Awaiting a reply.')};
     c.talks=talks.filter(x=>x.pid!==pid);
-    c.talks.push({pid,from:p.teamId,fee,wage,years,bonus,week:c.week,year:c.season});
+    c.talks.push({pid,swap,from:p.teamId,fee,wage,years,bonus,week:c.week,year:c.season});
     Game.save();
     return {ok:true,msg:L('Teklif gönderildi. Yanıtı Transferler sekmesinden takip et.','Offer sent. Track it under Transfers.')};
   }
@@ -33,9 +46,10 @@ const Review=(()=>{
     return c.season!==d.year||c.week>d.week||c.phase==='offseason';
   }
   function terms(d,p){
+    const credit=d.swap&&Game.pl(d.swap)?.teamId===STATE.career.userTeamId?Math.floor(Game.valueFor(Game.pl(d.swap))*.8):0
     const ask=fee(p),expected=Math.round(Game.wageFor(p.ovr,p.age)*(p.teamId?1.05:1)/100)*100;
     const salary=d.wage+Math.round(d.bonus*.6)<Math.round(expected*.92/100)*100;
-    return {fee:Math.max(ask,d.fee),wage:salary?expected:d.wage,why:[
+    return {fee:Math.max(0,Math.max(ask,d.fee)-credit),wage:salary?expected:d.wage,why:[
       ask>d.fee?L('Kulübün bonservis talebi daha yüksek.','The club wants a higher fee.'):'',
       salary?L('Oyuncu maaş ve prim toplamını düşük buldu.','The player wants better pay.'):''
     ].filter(Boolean).join(' ')};
@@ -47,7 +61,7 @@ const Review=(()=>{
       const status=!valid?L('Oyuncu artık uygun değil','Unavailable'):!done?L('Yanıt gelecek hafta','Reply next week'):t.why?L('Karşı teklif','Counteroffer'):L('Anlaşmaya hazır','Ready to sign');
       return `<div class="card negotiation"><b>${U.esc(p?.name||d.pid)} · ${status}</b>
         <p>${L('Teklifin','Your bid')} · ${U.money(d.fee)} + ${U.money(d.wage)}/${L('ay','mo')} · ${Number(d.years)} ${L('yıl','yr')} · ${L('Prim','Bonus')} ${U.money(d.bonus)}</p>
-        ${valid&&done?`<p>${t.why}</p>${t.fee?`<label><input id="finance-${i}" type="checkbox"> %55 peşin, kalan tutar %6 farkla 6 hafta</label>`:""}<button class="btn primary small" data-act="signDeal" data-i="${i}">${L('İmzala','Sign')} · ${U.money(t.fee)} + ${U.money(t.wage)}/${L('ay','mo')}</button>
+        ${valid&&done?`<p>${t.why} ${d.swap?'Takas · '+U.esc(Game.pl(d.swap)?.name||'Geçersiz'):''}</p>${t.fee?`<label><input id="finance-${i}" type="checkbox"> %55 peşin, kalan tutar %6 farkla 6 hafta</label>`:""}<button class="btn primary small" data-act="signDeal" data-i="${i}">${L('İmzala','Sign')} · ${U.money(t.fee)} + ${U.money(t.wage)}/${L('ay','mo')}</button>
         <button class="btn small" data-act="openOffer" data-pid="${U.esc(p.id)}">${L('Teklifi değiştir','Revise')}</button>`:''}
         <button class="btn small" data-act="dropDeal" data-i="${i}">${L('Geri çek','Withdraw')}</button></div>`;
     }).join('');
@@ -56,7 +70,7 @@ const Review=(()=>{
     const c=STATE.career,d=c.talks?.[i];if(!d)return;
     if(sign){
       const p=Game.pl(d.pid);if(!ready(d)||!p||p.teamId!==d.from)return;
-      const t=terms(d,p),out=Game.makeOffer(d.pid,t.fee,t.wage,d.years,d.bonus,!!UI.$("finance-"+i)?.checked);
+      const t=terms(d,p),out=Game.makeOffer(d.pid,t.fee,t.wage,d.years,d.bonus,!!UI.$("finance-"+i)?.checked,d.swap);
       UI.toast(out.msg,out.ok);if(!out.ok)return;
     }
     c.talks.splice(i,1);Game.save();UI.render();
@@ -90,5 +104,5 @@ const Review=(()=>{
     btn.textContent=side.classList.contains('expanded')?L('Küçült','Collapse'):L('Günlük','Log');
     UI.$('lv-feed').scrollTop=UI.$('lv-feed').scrollHeight;
   }
-  return {energy,note,fee,reason,send,talks,ready,resolve,snapshot,report,vetoLabel,log};
+  return {rep,energy,note,fee,reason,send,talks,ready,resolve,snapshot,report,vetoLabel,log};
 })();

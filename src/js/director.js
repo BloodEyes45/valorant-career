@@ -191,8 +191,11 @@ const Office=(()=>{
    const c=C(),exp=roster().filter(p=>p.contract<=1);
    return strength()+ (exp.length?'<p class="warning">Sezon sonunda sözleşmesi bitecek · '+exp.map(p=>U.esc(p.name)).join(', ')+'</p>':'')+Exhibition.invites();
  }
- function detail(j){const id=employer(j),team=Game.team(id)||C().leagues.flatMap(l=>l.clubs).find(t=>t.id&&t.id===id);
-   return `<div class="club-row"><b>${j.name}</b> ${team?UI.crest(team)+" "+U.esc(team.name):"Serbest"} · ${j.job==='head'?'Baş koç':'Yardımcı'} · ${j.rating} OVR · ${U.money(j.wage)}/ay
+ function detail(j){
+   const photo=typeof CoachPhotos!=='undefined'&&CoachPhotos['coach'+j.id]
+   const portrait=photo&&photo[0]===j.name?'<img loading="lazy" width="44" height="44" style="border-radius:50%;object-fit:cover;vertical-align:middle" referrerpolicy="no-referrer" alt="" onerror="this.remove()" src="'+photo[1]+'"> ':''
+   const id=employer(j),team=Game.team(id)||C().leagues.flatMap(l=>l.clubs).find(t=>t.id&&t.id===id);
+   return `<div class="club-row">${portrait}<b>${j.name}</b> ${team?UI.crest(team)+" "+U.esc(team.name):"Serbest"} · ${j.job==='head'?'Baş koç':'Yardımcı'} · ${j.rating} OVR · ${U.money(j.wage)}/ay
    ${C().staff?.[j.job]===j.id?'İmzalı · '+U.money(C().contracts?.[j.id]?.wage||j.wage)+' / ay · '+(C().contracts?.[j.id]?.end||C().season)+' sonu '+btn('fire','Ayrıl',j.id):btn('terms','Görüş · '+U.money(j.fee),j.id)}</div>`
  }
  function compare(){

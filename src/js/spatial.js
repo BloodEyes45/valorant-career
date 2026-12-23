@@ -385,10 +385,10 @@ const Spatial = (function () {
     const smokes = [];
     let frames = record ? [] : null;
    let firstKill = null, fk = null, cl = null, planter = null, defuser = null;
-    let planted = false, spike = null, plantDoneAt = 0;
+    let planted = false, spike = null, plantDoneAt = 0, halfDefused=false;
     let alert = false, alertSite = null;
     let time = 0, tick = 0, winnerKey = null, how = 'elim';
-    let lastStandLeft = { A: 1, B: 1 };
+    let lastStandLeft = { A: 0, B: 0 };
     let prevAliveA = 5, prevAliveD = 5;
     let fakeGone = false, mainGo = planType !== 'fake', mainHit = false;
     const presence = {}; siteIds.forEach(function (id) { presence[id] = -99; });
@@ -429,7 +429,7 @@ const Spatial = (function () {
           const d = Math.hypot(a.x - oc.cx, a.y - oc.cy);
           if (d < bd) { bd = d; best = a; }
         }
-        if (best && alive.length - anchors.length > 2) { anchors.push(best); setDest(map, best, siteSpots[os][best.spotIdx % 5]); }
+        if (best && !mainHit && alive.length - anchors.length > 2) { anchors.push(best); setDest(map, best, siteSpots[os][best.spotIdx % 5]); }
       }
       const s = map.sites[site];
       const rot = alive.filter(function (a) { return anchors.indexOf(a) < 0&&a.style!=='retake'; });
@@ -541,7 +541,7 @@ const Spatial = (function () {
       /* bölgeyi tutan taraf (plant öncesi savunma, plant sonrası saldırı) avantajlıdır */
       const holding = (ag.side === 'def' && !planted) || (ag.side === 'atk' && planted);
       if (holding) aim += onSite ? .075 : .04;
-      if(ag.side==='def'&&!planted&&!ag.path.length)aim+=.025;
+      if(ag.side==='def'&&!planted&&!ag.path.length)aim+=.035;
       if(agents.filter(p=>p.alive&&p.key===ag.key).length===1)aim+=(ag.clutchSkill-75)*.0015
       const distF = Math.max(0.3, Math.min(1.12, 1.22 - dist * 0.045));
       if(!target.alive||!los(map,ag.x,ag.y,target.x,target.y)||smokeBlocked(smokes,ag.x,ag.y,target.x,target.y))return;
@@ -560,7 +560,7 @@ const Spatial = (function () {
         target.shield+= (target.shieldBonus||0)-absorb;target.shieldBonus=0;dmg-=absorb;
         toX = target.x; toY = target.y;
         if (target.planting) { target.planting = false; target.plantP = 0; if (record && events.length < 5000) events.push({ t: +t.toFixed(2), e: 'plantE', pi: target.i }); }
-        if (target.defusing) { target.defusing = false; target.defuseP = 0; if (record && events.length < 5000) events.push({ t: +t.toFixed(2), e: 'defE', pi: target.i }); }
+        // Damage alone does not stop a defuse. Death or voluntarily taking a fight does.
         ag.dmg+=Math.min(dmg,target.hp);target.hp-=dmg;
         target.recentDmg.push({ pid: ag.pid, t: t, dmg: dmg });
         if (target.recentDmg.length > 6) target.recentDmg.shift();
@@ -606,12 +606,18 @@ const Spatial = (function () {
       }
 
       for (let ai = 0; ai < agents.length; ai++) {
-        const ag = agents[ai];
+        const ag = agents[(ai+(tick%2)*5)%10];
         if (!ag.alive) continue;
         if(Passages.ride(ag,time))continue;
-        if(planted&&ag.side==='def'&&!ag.defusing&&time-plantDoneAt>SPIKE_TIME-DEFUSE_TIME&&['Operator','Vandal'].includes(ag.gun)&&!agents.some(a=>a.alive&&a.defusing)){
+        if(planted&&ag.side==='def'&&!ag.defusing&&time-plantDoneAt>SPIKE_TIME-(halfDefused?DEFUSE_TIME/2:DEFUSE_TIME)&&['Operator','Vandal'].includes(ag.gun)&&!agents.some(a=>a.alive&&a.defusing)){
           const [x,y]=map.spawnD.cells[0]
           setDest(map,ag,{x,y});stepPath(ag,ag.speed,DT);continue
+        }
+        if(!planted&&ag.side==='atk'&&time<(ag.style==='rush'?.2:.65))continue;
+        if(planted&&ag.side==='def'&&ag.role==='controller'&&ag.smokesLeft===2&&Math.hypot(ag.x-spike.x,ag.y-spike.y)<7&&!smokes.some(s=>s.on&&Math.hypot(s.x-spike.x,s.y-spike.y)<s.r)){
+          ag.smokesLeft--
+          smokes.push({x:spike.x,y:spike.y,r:SMOKE_R,on:true,until:time+SMOKE_TIME,k:ag.key,pi:ag.i})
+          if(record)events.push({t:time,e:'smoke',duration:SMOKE_TIME,x:spike.x,y:spike.y,r:SMOKE_R,k:ag.key,pi:ag.i,s:siteId})
         }
         if(ag.pending){setDest(map,ag,ag.pending);ag.pending=null}
         /* en yakın görünür düşman */
@@ -631,13 +637,13 @@ const Spatial = (function () {
           if (d <= ENGAGE && d < vd && los(map, ag.x, ag.y, e.x, e.y) && !smokeBlocked(smokes, ag.x, ag.y, e.x, e.y)) { vd = d; vis = e; }
         }
         if (vis) {
-          if(ag.defusing&&time-plantDoneAt+DEFUSE_TIME-ag.defuseP>=SPIKE_TIME-.45){
+          if(ag.defusing&&(ag.defuseP>DEFUSE_TIME-.8||time-plantDoneAt+DEFUSE_TIME-ag.defuseP>=SPIKE_TIME-.45)){
             ag.defuseP+=DT;
             if(ag.defuseP>=DEFUSE_TIME){defuser=ag.pid;ag.defuses++;how='defuse';winnerKey=defKey;if(record)events.push({t:time,e:'defuse',p:ag.pid,pi:ag.i});break}
             continue
           }
           if(ag.defusing){
-            ag.defusing=false;ag.defuseP=0;
+            ag.defusing=false;ag.defuseP=0;ag.baitUntil=time+.8;
             if(record)events.push({t:+time.toFixed(2),e:'defE',pi:ag.i})
           }
           ag.ang=Math.atan2(vis.y-ag.y,vis.x-ag.x);ag.lastSeen={x:vis.x,y:vis.y,t:time};
@@ -654,7 +660,7 @@ const Spatial = (function () {
           }
           if (ag.target !== vis) {
             ag.target = vis;
-            ag.reactUntil = time + reactTime(ag)*(ag.tradeUntil>time?.7:1) + (ag.hadTarget ? 0.06 : 0) + (time < ag.flashUntil ? 0.55 : 0);
+            ag.reactUntil = time + reactTime(ag)*(ag.tradeUntil>time?.7:ag.side==='def'&&!planted&&!ag.path.length?.78:1) + (ag.hadTarget ? 0.06 : 0) + (time < ag.flashUntil ? 0.55 : 0);
             ag.hadTarget = true;
           }
           ag.ang = Math.atan2(vis.y - ag.y, vis.x - ag.x);
@@ -707,7 +713,7 @@ const Spatial = (function () {
             fire(ag, vis, time);
             ag.cool = time + (ag.gun==="Operator"?1.35:0)+SHOT_INTERVAL * (0.9 + rng() * 0.25);
           }
-          if(ag.gun==='Operator'||ag.style==='antiEco'||ag.planting)continue;
+          if(ag.gun==='Operator'||ag.style==='antiEco'||ag.planting||ag.side==='def'&&!planted)continue;
           if (time < ag.dashUntil&&!ag.isCarrier) {
             setDest(map, ag, freeCell(map, Math.floor(vis.x), Math.floor(vis.y)));
             stepPath(ag, ag.speed * 1.35 * slowF(ag, time), DT);
@@ -719,7 +725,11 @@ const Spatial = (function () {
           const angle=Math.atan2(cue.y-ag.y,cue.x-ag.x)-ag.ang;
           ag.ang+=U.clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.65,.65);
           if(time<ag.heard?.until&&Math.abs(angle)>.65&&!ag.hadTarget){ag.velocity=0;continue}
-        }else if(!ag.path.length&&tick%23===ag.i&&ag.gun!=='Operator')ag.ang+=1.15;
+        }else if(!ag.path.length&&tick%23===ag.i){
+          const point=planted?spike:ag.side==='def'?map.spawnA:map.spawnD
+          const angle=Math.atan2(point.y-ag.y,point.x-ag.x)
+          ag.ang=angle+Math.sin(time*1.2+ag.i)*(ag.gun==='Operator'?.2:.84)
+        }
         if(!planted&&!ag.hadTarget&&ag.style!=='rush'&&ag.path.length){
           const fog=smokes.find(s=>s.on&&Math.hypot(s.x-ag.x,s.y-ag.y)>s.r&&smokeBlocked([s],ag.x,ag.y,ag.path[0].x+.5,ag.path[0].y+.5));
           if(fog){if(ag.fog!==fog){ag.fog=fog;ag.hold=time+(ag.style==='antiEco'?2.2:.65)}
@@ -817,7 +827,7 @@ const Spatial = (function () {
             if (near === ag) {
               setDest(map, ag, freeCell(map, Math.floor(spike.x), Math.floor(spike.y)));
               if (!ag.defusing && Math.hypot(ag.x - spike.x, ag.y - spike.y) < 1.05 && walkLine(map,ag.x,ag.y,spike.x,spike.y)) {
-                ag.defusing = true; ag.defuseP = 0;
+                ag.defusing = true; ag.defuseP = halfDefused?DEFUSE_TIME/2:0;
                 if (record && events.length < 5000) events.push({ t: +time.toFixed(2), e: 'defS', pi: ag.i });
               }
             }
@@ -827,7 +837,8 @@ const Spatial = (function () {
             }
             if (ag.defusing) {
               ag.defuseP += DT;
-              if(!ag.baited&&ag.defuseP>.4&&aliveOf('atk')&&time-plantDoneAt<SPIKE_TIME-DEFUSE_TIME-6&&ag.lastSeen&&time-ag.lastSeen.t<5){
+              if(ag.defuseP>=DEFUSE_TIME/2)halfDefused=true;
+              if(!halfDefused&&!ag.baited&&ag.defuseP>.4&&aliveOf('atk')&&time-plantDoneAt<SPIKE_TIME-DEFUSE_TIME-6&&ag.lastSeen&&time-ag.lastSeen.t<5){
                 ag.baited=true;ag.baitUntil=time+1;interrupt(ag,time);continue
               }
               if (ag.defuseP >= DEFUSE_TIME) {
@@ -872,6 +883,8 @@ const Spatial = (function () {
       if (planted && time - plantDoneAt >= SPIKE_TIME) { winnerKey = atkKey; how = 'spike'; break; }
       if (!planted && time >= ROUND_TIME) { winnerKey = defKey; how = 'time'; break; }
       const aliveA = aliveOf('atk'), aliveD = aliveOf('def');
+      if(aliveA===1&&aliveD&&prevAliveA>1)agents.find(a=>a.alive&&a.side==='atk').attempt=true;
+      if(aliveD===1&&aliveA&&prevAliveD>1)agents.find(a=>a.alive&&a.side==='def').attempt=true;
       if (aliveA === 1 && prevAliveA > 1) lastStandLeft[atkKey] = aliveD;
       if (aliveD === 1 && prevAliveD > 1) lastStandLeft[defKey] = aliveA;
       prevAliveA = aliveA; prevAliveD = aliveD;
@@ -900,7 +913,7 @@ const Spatial = (function () {
     if (winnerKey) {
       const winSide = winnerKey === atkKey ? 'atk' : 'def';
       const alive = agents.filter(function (a) { return a.alive && a.side === winSide; });
-      if (alive.length === 1) {
+      if (alive.length === 1&&lastStandLeft[winnerKey]>0) {
         alive[0].clutch++;
         cl = { pid: alive[0].pid, left: Math.max(1, Math.min(4, lastStandLeft[winnerKey] || 1)) };
       }
@@ -916,7 +929,7 @@ const Spatial = (function () {
       }
     }
     const stats = agents.map(function (ag) {
-      return { pid: ag.pid, team: ag.key, k: ag.k, d: ag.d, a: ag.a, fk: ag.fk, fd: ag.fd, clutch: ag.clutch, plants: ag.plants, defuses: ag.defuses, dmg: ag.dmg, hsKills: ag.hsKills };
+      return { pid: ag.pid, team: ag.key, attempt:!!ag.attempt, k: ag.k, d: ag.d, a: ag.a, fk: ag.fk, fd: ag.fd, clutch: ag.clutch, plants: ag.plants, defuses: ag.defuses, dmg: ag.dmg, hsKills: ag.hsKills };
     });
     return {
       winnerKey: winnerKey, how: how, fk: fk, cl: cl, planter: planter, defuser: defuser, stats: stats,

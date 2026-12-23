@@ -47,7 +47,7 @@ const Art = (function () {
   ];
   function crest(t, big) {
     if (!t) return '';
-    const h = U.hash(String(t.id || t.tag || 'x'));
+    const h = t.custom&&t.emblem?U.hash('club-emblem-'+t.emblem):U.hash(String(t.id || t.tag || 'x'));
     const base = t.color || '#ff4655';
     const shape = SHAPES[h % SHAPES.length];
     const glyph = GLYPHS[((h >>> 3) % GLYPHS.length)] || GLYPHS[0];

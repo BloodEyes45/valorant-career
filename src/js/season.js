@@ -86,7 +86,7 @@ const Season=(()=>{
      const clubs=c.teams.filter(t=>t.id!==c.userTeamId&&!t.id.startsWith('open'))
      const free=c.players.filter(p=>!p.teamId&&!p.retired&&!p.loanOwner&&p.id!==c.playerId)
      const to=U.choice(clubs.filter(t=>c.players.filter(p=>p.teamId===t.id).length<8),r)
-     const available=c.players.filter(p=>p.teamId!==to?.id&&clubs.some(t=>t.id===p.teamId)&&!p.loanOwner&&c.players.filter(q=>q.teamId===p.teamId).length>5)
+     const available=c.players.filter(p=>p.teamId!==to?.id&&clubs.some(t=>t.id===p.teamId)&&!p.loanOwner&&!p.pre&&c.players.filter(q=>q.teamId===p.teamId).length>5)
      const p=U.choice(available.length?available:free,r)
      if(p&&to){
        const old=Game.team(p.teamId)?.name||'Serbest'
@@ -128,7 +128,25 @@ const Season=(()=>{
    if(id.startsWith('pic-')||id.startsWith('clear-'))return Portrait.choose(id.slice(id.indexOf('-')+1),id.startsWith('clear'))
    if(c.mode!=='manager')return
    const team=Game.team(c.userTeamId)
-   if(id==='day'){
+   if(id==='analyst'||id==='presser'||id==='calm'||id==='bold'){
+      const m=Game.getUserMatch()
+      if(!m)return
+      const opp=Game.team(m.a===team.id?m.b:m.a)
+      if(id==='analyst'){
+        const games=(opp.results||[]).slice(0,3+lv(c,2)),maps={}
+        for(const g of games)for(const [name,won] of g.maps){const n=maps[name]??={w:0,t:0};n.t++;n.w+=Number(won)}
+        const order=Object.keys(maps).filter(k=>Arena.poolMaps().includes(k)).sort((a,b)=>maps[b].w/maps[b].t-maps[a].w/maps[a].t)
+        return modal(esc(opp.name)+' · Rakip analizi',games.length?games.map(g=>'<p>'+(g.won?'G':'M')+' · '+esc(g.vs)+' · '+esc(g.score)+'</p>').join('')+order.map(k=>'<p>'+esc(k)+' · '+maps[k].w+'/'+maps[k].t+'</p>').join('')+(order.length>1?'<b>Yasakla · '+esc(order[0])+' / Seç · '+esc(order.at(-1))+'</b>':''):'Henüz maç verisi yok.')
+      }
+      if(c.presStamp===stamp(c))return UI.toast('Bu tur açıklama yaptın.',false)
+      if(id==='presser')return modal('Maç öncesi','<p>'+esc(opp.name)+' karşısında hedefiniz nedir?</p>'+btn('calm','Her turu ayrı oynayacağız · +2 moral')+btn('bold','Kazanmaya geldik · +100 takipçi'))
+      c.presStamp=stamp(c)
+      if(id==='bold')(c.records??={fans:1000,wins:0,streak:0,best:0,kills:0}).fans+=100
+      else for(const p of Game.lineupFor(team.id))p.morale=Math.min(100,p.morale+2)
+      post(c,team.tag+' · '+(id==='bold'?'Kazanmaya geldik!':'Her turu ayrı oynayacağız.'))
+      return Office.refresh()
+    }
+    if(id==='day'){
       if(c.phase==='offseason')return UI.toast('Yeni sezonu başlat.',false)
       if((c.day||0)>=timeSlot(c).days){
         if(Game.getUserMatch())return UI.toast('Sıradaki maçı oyna.',false)

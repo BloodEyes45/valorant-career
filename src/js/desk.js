@@ -1,12 +1,24 @@
 const Desk=(()=>{
  const roster=c=>c.players.filter(p=>p.teamId===c.userTeamId)
- const reserved=c=>c.players.filter(p=>p.loanOwner===c.userTeamId).length
+ const reserved=c=>c.players.filter(p=>p.loanOwner===c.userTeamId||p.pre?.to===c.userTeamId).length
  function note(c,tr){
    c.news.unshift({tr,en:tr,type:'offer',season:c.season,week:c.week,phase:c.phase})
  }
  function finish(c,force=false){
    if(c.mode!=='manager')return
    for(const p of c.players)if(p.loanOwner&&(force||c.week>=p.returnWeek)){
+     const sale=p.purchase
+     delete p.purchase
+     if(sale&&(sale.type==='must'||(sale.type==='option'&&p.form>=65))){
+       const target=p.teamId
+       p.teamId=p.loanOwner
+       Season.transfer(c,p,target,sale.price,'Kiralıktan satın alma')
+       p.teamId=target;delete p.loanOwner;delete p.returnWeek;delete p.wageShare;delete p.release
+       p.contract=3;p.wage=Game.wageFor(p.ovr,p.age)
+       Office.post(c,sale.price,'Satın alma · '+p.name)
+       note(c,Game.team(target).name+' · '+p.name+' için '+U.money(sale.price)+' ödedi.')
+       continue
+     }
      Season.transfer(c,p,p.loanOwner,0,'Kiralıktan dönüş')
      p.teamId=p.loanOwner;delete p.wageShare;delete p.loanOwner;delete p.returnWeek
      note(c,p.name+' kiralıktan döndü.')
@@ -42,7 +54,13 @@ const Desk=(()=>{
    const clubs=c.teams.filter(t=>t.id!==c.userTeamId&&!/^open(NA|LATAM|APAC)/.test(t.id)&&(coach? !Object.keys(c.staffAway||{}).some(id=>c.staffAway[id]===t.id&&Office.staff[id].job===coach.job):c.players.filter(q=>q.teamId===t.id).length<8))
    if(!clubs.length)return
    const fee=Math.max(1000,Math.round((coach?p.fee:Game.valueFor(p))*(loan?.16:1)*(.9+r()*.35)/1000)*1000)
-   send({type:'offer',name:p.name,...(coach?{coach:p.id}:{pid:p.id}),from:U.choice(clubs,r).id,fee,loan,limit:Math.round(fee*(1.07+r()*.24))})
+   const bid=U.choice(clubs,r)
+   if(!coach&&!loan&&clubs.length>1&&p.ovr>=78&&c.week%4===1){
+     const rival=U.choice(clubs.filter(t=>t.id!==bid.id),r)
+     note(c,'Transfer gündemi · '+p.name+' için '+bid.name+' ve '+rival.name+' yarışıyor.')
+     send({type:'offer',name:p.name,pid:p.id,from:rival.id,fee:Math.round(fee*1.05),limit:Math.round(fee*1.2)})
+   }
+   send({type:'offer',name:p.name,...(coach?{coach:p.id}:{pid:p.id}),from:bid.id,fee,loan,limit:Math.round(fee*(1.07+r()*.24))})
  }
  function respond(c,id,action,amount){
    const o=c.inbox.find(o=>o.id===id&&o.status==='pending')
@@ -82,7 +100,10 @@ const Desk=(()=>{
      const option=!!UI.$('deal-'+id)?.checked
      Season.transfer(c,p,o.from,o.fee,o.loan?'Kiralama':'Satış')
      if(option)o.fee=Math.round(o.fee*(o.loan?1.15:.9))
-     if(o.loan){p.wageShare=option?50:0;p.loanOwner=c.userTeamId;p.returnWeek=c.week+6}
+     if(o.loan){p.wageShare=option?50:0;p.loanOwner=c.userTeamId;p.returnWeek=c.week+6
+       const type=UI.$('buyout-'+id)?.value
+       if(['must','option'].includes(type))p.purchase={type,price:Math.round(Game.valueFor(p)*(type==='must'?.75:.95))}
+     }
      else{if(option)p.share=15;delete p.release;p.contract=2;p.wage=Game.wageFor(p.ovr,p.age)}
      c.moves[0].fee=o.fee;p.teamId=o.from;Game.fixTactics()
    }
@@ -94,7 +115,8 @@ const Desk=(()=>{
  }
  function loans(c){
    const rows=[...c.players.filter(p=>p.loanOwner===c.userTeamId).map(p=>[p.name,p.teamId,p.returnWeek]),...Object.values(c.staffLoans||{}).map(j=>[Office.staff[j.id].name,c.staffAway[j.id],j.until])]
-   return rows.length?'<section class="card"><h3>Kiralık gönderilenler</h3>'+rows.map(([name,id,end])=>'<p>'+U.esc(name)+' · '+U.esc(Game.team(id).name)+' · '+(end-c.week)+' hafta kaldı</p>').join('')+'<small>En geç sezon sonunda dönerler. Kadro yerleri ayrıldı.</small></section>':''
+   const signed=c.players.filter(p=>p.pre?.to===c.userTeamId).map(p=>'<p class="card">Ön anlaşma · '+U.esc(p.name)+' · '+U.money(p.pre.wage)+'/ay · '+p.pre.years+' yıl</p>').join('')
+   return signed+(rows.length?'<section class="card"><h3>Kiralık gönderilenler</h3>'+rows.map(([name,id,end])=>'<p>'+U.esc(name)+' · '+U.esc(Game.team(id).name)+' · '+(end-c.week)+' hafta kaldı</p>').join('')+'<small>Satın alma maddeleri en geç sezon sonunda sonuçlanır. Kadro yerleri ayrıldı.</small></section>':'')
  }
  function row(o){
    const c=STATE.career
@@ -104,6 +126,7 @@ const Desk=(()=>{
    return '<article class="card"><b>'+U.esc(p.name)+'</b> · '+(request?'Oyuncu mesajı':o.coach!=null?'Teknik ekip':'Oyuncu')+
     '<p>'+(request?U.esc(o.text):U.esc(Game.team(o.from).name)+' · '+(o.loan?'6 hafta kiralık (en geç sezon sonu)':'Transfer')+' · '+U.money(o.fee))+'</p>'+
     (o.deadline?'<small>'+ (o.deadline-c.week)+' hafta kaldı</small>':'')+
+    (o.loan&&o.coach==null?'<select class="input" id="buyout-'+U.esc(o.id)+'"><option value="none">Dönüş garantili</option><option value="option">Opsiyon · form ≥65 · '+U.money(Math.round(Game.valueFor(p)*.95))+'</option><option value="must">Zorunlu satın alma · '+U.money(Math.round(Game.valueFor(p)*.75))+'</option></select>':'')+
     (!request&&o.coach==null?'<p>'+((p.morale<60||Season.trait(p,'loyalty')<40)?'Ayrılığa sıcak bakıyor.':'Takımda kalmaya istekli.')+'</p><label><input type="checkbox" id="deal-'+U.esc(o.id)+'">'+(o.loan?'Maaşın %50’sini öde · %15 fazla gelir':'%10 indirim · sonraki satıştan %15 pay')+'</label><div class="btn-row"><button class="btn small" data-act="season" data-id="talk-'+U.esc(p.id)+'">Görüş</button><button class="btn small" data-act="openRenew" data-pid="'+U.esc(p.id)+'">Yeni sözleşme</button></div>':'')+
     (!request&&!o.counter?'<input class="input" id="price-'+U.esc(o.id)+'" type="number" aria-label="Karşı teklif" value="'+Math.ceil(o.fee*1.1)+'">'+button('counterBid','Karşı teklif gönder'):'')+
     '<div class="btn-row">'+button('acceptOffer',request?'Destekle · $3K · +5 moral · '+(o.rest?'+12 enerji':'+6 form'):'Kabul et')+

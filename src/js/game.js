@@ -237,14 +237,14 @@ const Game = (function () {
     reindex();
     if(opts.org&&mode==='manager'){
       const t=team(S.userTeamId)
-      Object.assign(t,{name:opts.org.name,tag:opts.org.name.slice(0,3).toUpperCase(),custom:true,color:opts.org.color})
+      Object.assign(t,{name:opts.org.name,tag:opts.org.name.slice(0,3).toUpperCase(),custom:true,emblem:opts.org.emblem||0,color:opts.org.color})
       const free=S.players.filter(p=>!p.teamId).sort((a,b)=>b.ovr-a.ovr)
       for(const p of S.players)if(p.teamId===t.id)p.teamId=null
       for(const role of ['duelist','controller','initiator','sentinel','flex']){
-        const p=free.find(x=>x.role===role);p.teamId=t.id;p.contract=2
+        const p=free.find(x=>x.role===role&&x.id===opts.org.five?.[role])||free.find(x=>x.role===role);p.teamId=t.id;p.contract=2
       }
       for(const id of Object.values(S.staff))S.released[id]=true
-      S.staff={};S.contracts={};S.budget=opts.org.budget
+      S.staff={};S.contracts={};S.budget=opts.org.budget;S.tactics=defaultTactics(t.id)
     }
     S.board = boardObjective(S.userTeamId);
     if (mode === 'player') S.tactics = null;
@@ -385,6 +385,14 @@ const Game = (function () {
     m.sa = series.score[0]; m.sb = series.score[1]; m.w = series.winner; m.played = true;
     const comp = m.comp || S.phase;
     /* Şampiyonluk Puanı: her galibiyet CP kazandırır */
+    for(const id of [m.a,m.b]){
+      const t=team(id),other=id===m.a?m.b:m.a
+      t.results=[{won:id===m.w,vs:team(other).tag,score:(id===m.a?series.score:series.score.slice().reverse()).join('–'),maps:series.maps.map(r=>[r.map,id===m.a?r.sa>r.sb:r.sb>r.sa])},...(t.results||[])].slice(0,10)
+      if(S.mode==='manager'&&id!==S.userTeamId&&t.results.length>=5&&t.results.slice(0,5).every(r=>!r.won)){
+        const coach=Office.staff.find(j=>j.job==='head'&&j.team===id&&!S.released[j.id]&&S.staff.head!==j.id&&!S.staffAway?.[j.id])
+        if(coach){S.released[coach.id]=true;addNews(t.name+' beş yenilgi sonrası '+coach.name+' ile yollarını ayırdı.',t.name+' released '+coach.name,'info')}
+      }
+    }
     const stage=(S.stageRatings??={})[comp]??={};
     for(const [id,a] of Object.entries(series.agg)){
       const stat=stage[id]??={sum:0,n:0};stat.sum+=a.ratingSum||0;stat.n+=a.maps||0
@@ -610,7 +618,7 @@ const Game = (function () {
     const used = {};
     for (let i = 0; i < n; i++) {
       const p = U.choice(roster, r);
-      if (!p || used[p.id]) continue;
+      if (!p || used[p.id]||p.loanOwner) continue;
       used[p.id] = true;
       const others = S.teams.filter(function (t) { return t.id !== S.userTeamId && S.players.filter(function (x) { return x.teamId === t.id; }).length < MAX_ROSTER; });
       if (!others.length) continue;
@@ -717,7 +725,7 @@ const Game = (function () {
         }
         if (p.age >= 34 || (p.age >= 32 && p.ovr < 70)) {
           if (p.teamId === S.userTeamId) report.retired.push({ pid: p.id, name: p.name, age: p.age, ovr: p.ovr });
-          if (p.teamId) p.retired = true;
+          p.retired = true;
         }
       }
       if (!isMe && !p.retired) p.contract = Math.max(0, p.contract - 1);
@@ -727,9 +735,16 @@ const Game = (function () {
     reindex();
     S.players.forEach(function (p) {
       if (p.id === S.playerId) return;
+      if(p.pre&&p.contract<=0){
+        const {to,years,wage,bonus}=p.pre
+        Season.transfer(S,p,to,0,'Ön anlaşma')
+        p.teamId=to;p.contract=years;p.wage=wage;p.winBonus=bonus;delete p.pre;delete p.release
+        addNews(p.name+' ön anlaşmayla katıldı.',p.name+' joined on a pre-contract.','transfer')
+        return
+      }
       if (p.contract <= 0 && p.teamId) {
         if (p.teamId === S.userTeamId) report.departures.push({ pid: p.id, name: p.name, ovr: p.ovr });
-        p.teamId = null;p.winBonus=0;
+        p.teamId = null;p.winBonus=0;delete p.release;delete p.share;
         p.wage = Math.round(wageFor(p.ovr, p.age) * 0.9 / 100) * 100;
       }
     });
@@ -777,6 +792,9 @@ const Game = (function () {
     report.sponsor = sponsor;
     S.board.confidence = U.clamp(S.board.confidence + (objectiveMet ? 15 : -12), 0, 100);
     report.newConf = S.board.confidence;
+    if(S.mode==='manager'&&report.newConf<25&&!objectiveMet){
+      S.jobs=DB.teams.filter(t=>t.id!==S.userTeamId&&teamStrength(t.id)<=teamStrength(S.userTeamId)+3).sort((a,b)=>U.hash(a.id+S.season)-U.hash(b.id+S.season)).slice(0,3).map(t=>t.id)
+    }
 
     if (S.mode === 'player') {
       report.myPerf = myPerf();
@@ -820,7 +838,19 @@ const Game = (function () {
     }
   }
 
-  function startNextSeason() {
+  function startNextSeason(job) {
+    if(S.jobs?.length){
+      if(!S.jobs.includes(job))return false
+      const prior=S.userTeamId
+      ;(S.clubBooks??={})[prior]={campus:S.campus,budget:S.budget,dues:S.dues,academy:S.academy,ledger:S.ledger,records:S.records}
+      for(const id of Object.values(S.staff||{}))S.released[id]=true
+      S.userTeamId=job;S.board=boardObjective(job)
+      Object.assign(S,{campus:{},budget:2000000,dues:[],academy:[],ledger:[],records:undefined,tactics:null,partner:null,contracts:{},staff:{},talks:[],promises:[],posts:[],jobs:[],links:{},sidePlans:null,press:false},S.clubBooks[job]||{})
+      for(const j of Office.staff.filter(j=>j.team===job&&!S.released[j.id]&&!S.staffAway?.[j.id])){
+        S.staff[j.job]=j.id;S.contracts[j.id]={wage:j.wage,end:S.season+2}
+      }
+      ensureTeamSize(job)
+    }
     S.season++;Office.expire(S);
     for(const p of S.academy||[])p.age++;
     startSeason();
@@ -833,20 +863,22 @@ const Game = (function () {
     return roster.length > 1 && roster[0].id === p.id && p.ovr >= 82;
   }
 
-  function makeOffer(pid, fee, wage, years, bonus=0,financed=false) {
+  function makeOffer(pid, fee, wage, years, bonus=0,financed=false,swap='') {
     const p = pmap[pid];
     if (!p) return { ok: false, msg: L('Oyuncu bulunamadı.', 'Player not found.') };
     if (p.teamId === S.userTeamId) return { ok: false, msg: L('Bu oyuncu zaten takımında.', 'This player is already on your team.') };
     const roster = S.players.filter(function (x) { return x.teamId === S.userTeamId; });
+    const exchange=swap?pmap[swap]:null;
+    if(p.pre||swap&&(!p.teamId||exchange?.teamId!==S.userTeamId||exchange.loanOwner))return {ok:false,msg:'Oyuncu artık uygun değil.'};
     if(p.retired)return {ok:false,msg:'Oyuncu emekli.'};
     if(p.loanOwner)return {ok:false,msg:'Kiralık oyuncu için teklif yapılamaz.'};
-    if (roster.length+Desk.reserved(S) >= MAX_ROSTER) return { ok: false, msg: L('Kadro dolu (en fazla 8 oyuncu).', 'Roster is full (max 8 players).') };
+    if (!exchange&&roster.length+Desk.reserved(S) >= MAX_ROSTER) return { ok: false, msg: L('Kadro dolu (en fazla 8 oyuncu).', 'Roster is full (max 8 players).') };
     const expWage = Math.round(wageFor(p.ovr, p.age) * (p.teamId ? 1.05 : 1.0) / 100) * 100;
     years = years || 2;
     if(![fee,wage,bonus,years].every(Number.isSafeInteger)||fee<0||wage<1000||bonus<0||bonus>5000||years<1||years>3)return {ok:false,msg:L('Geçersiz teklif','Invalid offer')};
     let feeOk = true, wageOk = true, needFee = 0;
     if (p.teamId) {
-      needFee = Review.fee(p);
+      needFee = Math.max(0,Review.fee(p)-(exchange?Math.floor(valueFor(exchange)*.8):0));
       feeOk = fee >= needFee;
     }
     wageOk = wage + Math.round(bonus*.6) >= Math.round(expWage * 0.92 / 100) * 100;
@@ -863,6 +895,11 @@ const Game = (function () {
       if(financed)(S.dues??=[]).push({name:p.name,left:6,balance:Math.ceil((fee-upfront)*1.06)})
     }
     const oldTeam = p.teamId;
+    if(exchange){
+      Season.transfer(S,exchange,oldTeam,0,'Takas')
+      exchange.teamId=oldTeam;exchange.contract=2;exchange.winBonus=0;delete exchange.release
+      for(const o of S.inbox)if(o.pid===swap&&o.status==='pending')o.status='expired'
+    }
     Season.transfer(S,p,S.userTeamId,oldTeam?fee:0,'İmza');delete p.release;
     p.winBonus=bonus; p.teamId = S.userTeamId; p.wage = wage; p.contract = years; p.morale = 80; p.form = 65; p.xp = p.xp || 0; p.energy = 85;
     if(oldTeam)ensureTeamSize(oldTeam);

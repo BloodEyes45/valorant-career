@@ -36,8 +36,9 @@ const Film=(()=>{
      const sites=[...new Set(rows.map(r=>r.site))]
      const weapons={},agents={}
      const table=rows[0].atkPids.concat(rows[0].defPids).map(id=>{
-       let kast=0,fk=0,fd=0,trades=0,deaths=0,frags=0,hs=0,dmg=0
+       let attempts=0,clutches=0,kast=0,fk=0,fd=0,trades=0,deaths=0,frags=0,hs=0,dmg=0
        for(const r of rows){
+         if(r.stats?.find(s=>s.pid===id)?.attempt)attempts++;if(r.cl?.pid===id)clutches++
          const k=r.events.filter(e=>e.e==='kill'),d=k.find(e=>e.v===id),a=k.filter(e=>e.k===id)
          if(k[0]?.k===id)fk++;if(k[0]?.v===id)fd++
          const trade=d&&k.some(e=>e.v===d.k&&e.t>=d.t&&e.t-d.t<=5)
@@ -49,11 +50,16 @@ const Film=(()=>{
            weapons[w]=(weapons[w]||0)+1;agents[agent]=(agents[agent]||0)+1
          }
        }
-       return '<tr><td>'+U.esc(Game.pl(id)?.name||id)+'</td><td>'+frags+'/'+deaths+'</td><td>'+Math.round(dmg/rows.length)+'</td><td>'+Math.round(kast*100/rows.length)+'%</td><td>'+fk+'/'+fd+'</td><td>'+(deaths?Math.round(trades*100/deaths)+'%':'—')+'</td><td>'+(frags?Math.round(hs*100/frags)+'%':'—')+'</td></tr>'
+       return '<tr><td>'+U.esc(Game.pl(id)?.name||id)+'</td><td>'+frags+'/'+deaths+'</td><td>'+Math.round(dmg/rows.length)+'</td><td>'+Math.round(kast*100/rows.length)+'%</td><td>'+fk+'/'+fd+'</td><td>'+(deaths?Math.round(trades*100/deaths)+'%':'—')+'</td><td>'+(frags?Math.round(hs*100/frags)+'%':'—')+'</td><td>'+(attempts?Math.round(clutches*100/attempts)+'%':'—')+'</td></tr>'
      }).join('')
      const money=rows.map(r=>Object.entries(r.gear).reduce((s,[id,b])=>s+((r.atkKey===team?r.atkPids:r.defPids).includes(id)?b.cash:0),0))
+     const chance=rows.map(r=>{
+       const value=ids=>ids.reduce((n,id)=>n+(Game.pl(id)?.ovr||75)+({Operator:6,Vandal:5,Spectre:2,Ghost:1}[r.gear[id].gun]||0)+r.gear[id].armor/20,0)
+       const sign=r.atkKey===team?1:-1
+       return Math.round(100/(1+Math.exp(-sign*(value(r.atkPids)-value(r.defPids))/35)))
+     })
      const summary=obj=>Object.entries(obj).map(([k,v])=>U.esc(k)+' '+v).join(' · ')
-     $('report').innerHTML='<p>Hücum '+pct(rows.filter(r=>r.atkKey===team))+' · Savunma '+pct(rows.filter(r=>r.defKey===team))+' · '+sites.map(s=>s+' '+pct(rows.filter(r=>r.site===s))).join(' · ')+'</p><small>Alım sonrası takım kredisi</small><div class="trend">'+money.map((v,i)=>'<i title="Tur '+(i+1)+' · '+v+'" style="height:'+Math.max(2,v*100/Math.max(1,...money))+'%"></i>').join('')+'</div><p>Skorlar · '+(focus?U.esc(Game.pl(focus)?.name||''):'Tümü')+'<br>'+summary(weapons)+'<br>'+summary(agents)+'</p><div style="overflow:auto"><table><tr><th>Oyuncu</th><th>K/D</th><th>ADR</th><th>KAST</th><th>FK/FD</th><th>Takas</th><th>HS / K</th></tr>'+table+'</table></div>'
+     $('report').innerHTML='<p>Hücum '+pct(rows.filter(r=>r.atkKey===team))+' · Savunma '+pct(rows.filter(r=>r.defKey===team))+' · '+sites.map(s=>s+' '+pct(rows.filter(r=>r.site===s))).join(' · ')+'</p><small>Tur öncesi tahmin · OVR ve ekipman</small><div class="trend">'+chance.map((v,i)=>'<i title="Tur '+(i+1)+' · %'+v+'" style="height:'+v+'%;background:'+(rows[i].w===team?'#4edbc1':'#e96b79')+'"></i>').join('')+'</div><small>Alım sonrası takım kredisi</small><div class="trend">'+money.map((v,i)=>'<i title="Tur '+(i+1)+' · '+v+'" style="height:'+Math.max(2,v*100/Math.max(1,...money))+'%"></i>').join('')+'</div><p>Skorlar · '+(focus?U.esc(Game.pl(focus)?.name||''):'Tümü')+'<br>'+summary(weapons)+'<br>'+summary(agents)+'</p><div style="overflow:auto"><table><tr><th>Oyuncu</th><th>K/D</th><th>ADR</th><th>KAST</th><th>FK/FD</th><th>Takas</th><th>HS / K</th><th>Clutch</th></tr>'+table+'</table></div>'
    }
    function draw(){
      const t=+bar.value,f=rd.frames.find(x=>x[0]>=t)||rd.frames.at(-1)

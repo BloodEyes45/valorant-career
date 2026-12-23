@@ -51,13 +51,17 @@ window.STATE = {
     },
     takeJob(d){STATE.ms.teamId=d.id;STATE.ms.region=Qualifiers.category(d.id);UI.closeModal();ACTIONS.startManager()},
     found(){
-      UI.modal('<h3>Organizasyon kur</h3><p>Türkiye elemelerinde seçtiğin kulübün yerini alırsın. Eski kadro serbest kalır. Yeni beşin her rolden bir serbest oyuncuyla kurulur.</p><input class="input" id="orgTitle" placeholder="Kulüp adı" maxlength="32"><input type="color" id="badgeColor" value="#18b693"><select class="input" id="orgSlot">'+Qualifiers.fields.tr.map(id=>'<option value="'+id+'">'+U.esc(DB.teams.find(t=>t.id===id).name)+'</option>').join('')+'</select><select class="input" id="orgBudget"><option value="800000">800.000 $</option><option value="1500000">1.500.000 $</option><option value="2500000">2.500.000 $</option></select><button class="btn primary" data-act="createOrg">Kur ve kariyere başla</button> <button class="btn" data-act="closeModal">Vazgeç</button>')
+      const pool={teams:DB.teams.map(t=>({...t})),players:DB.players.map(p=>({...p})),mapPrefs:{},season:Game.START_YEAR,leagues:[],realCircuit:true}
+      Circuit.seed(pool)
+      const five=['duelist','controller','initiator','sentinel','flex'].map(role=>'<label>'+roleName(role)+'<select class="input" id="starter-'+role+'">'+pool.players.filter(p=>!p.teamId&&p.role===role).sort((a,b)=>b.ovr-a.ovr).map(p=>'<option value="'+U.esc(p.id)+'">'+U.esc(p.name)+' · '+p.ovr+' OVR · '+p.age+' yaş</option>').join('')+'</select></label>').join('')
+      const badges=[1,2,3,4,5,6].map(i=>'<label><input type="radio" name="emblem" value="'+i+'" '+(i===1?'checked':'')+'>'+Art.crest({name:'Kulüp',custom:true,tag:'',emblem:i,color:'#18b693'})+'</label>').join('')
+      UI.modal('<h3>Organizasyon kur</h3><p>Türkiye elemelerinde seçtiğin kulübün yerini alırsın. Eski kadro serbest kalır. Yeni beşin her rolden bir serbest oyuncuyla kurulur.</p><input class="input" id="orgTitle" placeholder="Kulüp adı" maxlength="32"><input type="color" id="badgeColor" value="#18b693"><select class="input" id="orgSlot">'+Qualifiers.fields.tr.map(id=>'<option value="'+id+'">'+U.esc(DB.teams.find(t=>t.id===id).name)+'</option>').join('')+'</select><select class="input" id="orgBudget"><option value="800000">800.000 $</option><option value="1500000">1.500.000 $</option><option value="2500000">2.500.000 $</option></select><h4>Arma</h4><div class="btn-row">'+badges+'</div><h4>İlk beş</h4>'+five+'<button class="btn primary" data-act="createOrg">Kur ve kariyere başla</button> <button class="btn" data-act="closeModal">Vazgeç</button>')
     },
     createOrg(){
       const name=UI.$('orgTitle').value.trim()
       if(!/^[\p{L}\p{N} ._-]{2,32}$/u.test(name))return UI.toast('Kulüp adını kontrol et.',false)
       if(Game.hasSave()&&!confirm('Bu yuvadaki kariyer değiştirilecek. Devam edilsin mi?'))return
-      Game.newCareer('manager',{teamId:UI.$('orgSlot').value,managerName:STATE.ms.name||'Menajer',org:{name,color:UI.$('badgeColor').value,budget:Number(UI.$('orgBudget').value)}})
+      Game.newCareer('manager',{teamId:UI.$('orgSlot').value,managerName:STATE.ms.name||'Menajer',org:{name,emblem:+document.querySelector('[name="emblem"]:checked').value,five:Object.fromEntries(['duelist','controller','initiator','sentinel','flex'].map(r=>[r,UI.$('starter-'+r).value])),color:UI.$('badgeColor').value,budget:Number(UI.$('orgBudget').value)}})
       STATE.view='hub';STATE.tab='overview';STATE.leagueRegion=null;UI.closeModal();UI.render()
     },
     startManager: function () {
@@ -154,6 +158,9 @@ window.STATE = {
         '<div class="form-row"><label>' + L('Aylık maaş', 'Monthly wage') + '</label><input id="of-wage" class="input" type="number" min="1000" step="100" value="' + (prior?.wage??Math.round(exp * 1.05)) + '"><div class="muted small">' + L('Beklenen:', 'Expected:') + ' ~' + U.money(exp) + '/' + L('ay', 'mo') + '</div></div>' +
         '<div class="form-row"><label>' + L('Sözleşme süresi', 'Contract length') + '</label><select id="of-years" class="input"><option value="1">1 ' + L('yıl', 'yr') + '</option><option value="2" selected>2 ' + L('yıl', 'yrs') + '</option><option value="3">3 ' + L('yıl', 'yrs') + '</option></select></div>' +
         '<div class="muted small">' + L('Bütçe:', 'Budget:') + ' ' + U.money(STATE.career.budget) + '</div><label>Galibiyet primi / Win bonus (0–5000)<input class="input" type="number" min="0" max="5000" id="winBonus" value="0"></label><div id="of-msg" class="m-msg"></div>' +
+        '<p>Temsilci · '+Review.rep(p)+'</p>'+
+        (p.teamId?'<label>Takas · oyuncu değerinin %80’i düşer<select class="input" id="exchange"><option value="">Sadece ücret</option>'+STATE.career.players.filter(a=>a.teamId===STATE.career.userTeamId&&!a.loanOwner).map(a=>'<option value="'+U.esc(a.id)+'">'+U.esc(a.name)+' · '+U.money(Math.floor(Game.valueFor(a)*.8))+'</option>').join('')+'</select></label>':'')+
+        (p.teamId&&p.contract===1&&STATE.career.phase!=='offseason'?'<label><input type="checkbox" id="precontract"> Sezon sonu ön anlaşma · bonservissiz, 2 aylık maaş imza primi, takas yok</label>':'')+
         '<div class="btn-row"><button class="btn primary" data-act="submitOffer" data-pid="' + p.id + '">' + L('Teklifi Gönder', 'Send Offer') + '</button><button class="btn ghost" data-act="closeModal">' + L('Vazgeç', 'Cancel') + '</button></div>');
       if(prior){UI.$('of-years').value=String(prior.years);UI.$('winBonus').value=prior.bonus;}
     },
@@ -162,7 +169,7 @@ window.STATE = {
       const fee = feeEl ? (parseFloat(feeEl.value) || 0) : 0;
       const wage = wageEl ? (parseFloat(wageEl.value) || 0) : 0;
       const yrs = yrEl ? parseInt(yrEl.value, 10) || 2 : 2;
-      const res = Review.send(d.pid, fee, wage, yrs,Number(UI.$('winBonus').value));
+      const res = Review.send(d.pid, fee, wage, yrs,Number(UI.$('winBonus').value),UI.$('exchange')?.value,UI.$('precontract')?.checked);
 
       if (res.ok) { UI.closeModal(); UI.toast(res.msg, true); UI.render(); }
       else { const m = UI.$('of-msg'); if (m) m.textContent = res.msg; else UI.toast(res.msg, false); }
@@ -200,8 +207,8 @@ window.STATE = {
     acceptOffer: function (d) { const res = Game.acceptOffer(d.id); UI.toast(res.msg, res.ok); UI.closeModal(); UI.render(); },
     rejectOffer: function (d) { const res = Game.rejectOffer(d.id); UI.toast(res.msg, res.ok); UI.render(); },
     setLeagueRegion: function (d) { STATE.leagueRegion = d.r; UI.render(); },
-    nextSeason: function () {
-      Game.startNextSeason(); STATE.tab = hubTab(); UI.render();
+    nextSeason: function (d) {
+      if(Game.startNextSeason(d?.id)===false)return; STATE.tab = hubTab(); UI.render();
       UI.toast(L('Yeni sezon başladı!', 'New season started!'), true);
     },
 

@@ -905,7 +905,7 @@
 
     /* ajanlar */
     if (!fp) return;
-    const R = C * .58, labels=[];
+    const R = C * .44, labels=[];
     const dt=Math.min(.14,Math.max(0,t-(st.drawTime||0)));st.drawTime=t;
     const clock=UI.$('round-clock');
     const left=Math.max(0,Math.ceil(st.spike?SPIKE_TIME-(t-st.spike.t):100-t));

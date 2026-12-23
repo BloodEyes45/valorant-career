@@ -865,25 +865,29 @@ body,body :is(button,input,select,textarea,.title,h1,h2,h3,h4,.brand,.btn,.live-
   
   
   
-<script type="application/json" id="media-pack"></script><script>
-(async()=>{
- const root=document.getElementById('app')
- root.innerHTML='<div style="padding:12vh 7vw;color:#87edd6;font:600 18px system-ui">VALORANT CAREER　/　3.0 BETA<br><br>Haritalar ve kadrolar yükleniyor…</div>'
- try{
-  const res=await fetch('./v2.4.html')
-  if(!res.ok)throw Error(res.status)
-  const source=await res.text(),match=source.match(/id="media-pack">([^<]+)/)
-  if(!match)throw Error('Media')
-  document.getElementById('media-pack').textContent=match[1]
- }catch{
-  document.getElementById('media-pack').textContent='{}'
+<script>(function initArt(paths){
+ const cache=new Map(),active=new WeakMap()
+ function packet(i){
+  if(!cache.has(i))cache.set(i,fetch('media/'+i+'.json').then(r=>{if(!r.ok)throw Error('media');return r.json()}).catch(e=>{cache.delete(i);throw e}))
+  return cache.get(i)
  }
-const packed=JSON.parse(document.getElementById("media-pack").textContent);
-for(const key in packed){const [header,data]=packed[key].split(',');packed[key]=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:header.slice(5,-7)}))}
-function asset(path){return packed[path]||path}
-function resolveImages(el){for(const im of el.querySelectorAll('img[src^="assets/"]')){const s=im.getAttribute('src');if(packed[s])im.src=packed[s]}}
-new MutationObserver(changes=>{for(const c of changes)for(const n of c.addedNodes)if(n.nodeType===1)resolveImages(n)}).observe(document.body,{subtree:true,childList:true});
-
+ function loadArt(im,key){
+  active.set(im,key)
+  if(!paths[key]){im.src=key;return}
+  Promise.all(paths[key].map(packet)).then(rows=>{
+   if(active.get(im)===key)im.src=rows.map(row=>row[key]).join('')
+  }).catch(()=>{if(active.get(im)===key)im.dispatchEvent(new Event('error'))})
+ }
+ function resolveImages(el){
+  for(const im of el.matches?.('img[data-art]')?[el]:el.querySelectorAll('img[data-art]')){
+   const key=im.dataset.art
+   delete im.dataset.art
+   loadArt(im,key)
+  }
+ }
+ Object.assign(window,{loadArt,resolveImages})
+ new MutationObserver(changes=>{for(const c of changes)for(const n of c.addedNodes)if(n.nodeType===1)resolveImages(n)}).observe(document.body,{subtree:true,childList:true})
+})({"assets/hero.jpg":[0],"assets/agents/astra.png":[0],"assets/agents/breach.png":[0],"assets/agents/brimstone.png":[0],"assets/agents/chamber.png":[0],"assets/agents/clove.png":[0],"assets/agents/cypher.png":[0,1],"assets/agents/deadlock.png":[1],"assets/agents/fade.png":[1],"assets/agents/gekko.png":[1],"assets/agents/harbor.png":[1],"assets/agents/iso.png":[1],"assets/agents/jett.png":[1,2],"assets/agents/kayo.png":[2],"assets/agents/killjoy.png":[2],"assets/agents/neon.png":[2],"assets/agents/omen.png":[2],"assets/agents/phoenix.png":[2],"assets/agents/raze.png":[2,3],"assets/agents/reyna.png":[3],"assets/agents/sage.png":[3],"assets/agents/skye.png":[3],"assets/agents/sova.png":[3],"assets/agents/tejo.png":[3],"assets/agents/viper.png":[3,4],"assets/agents/vyse.png":[4],"assets/agents/waylay.png":[4],"assets/agents/yoru.png":[4],"assets/initials/ag_1.svg":[4],"assets/initials/ag_4.svg":[4],"assets/initials/bbl_4.svg":[4],"assets/initials/drg_4.svg":[4],"assets/initials/drx_3.svg":[4],"assets/initials/drx_4.svg":[4],"assets/initials/envy_4.svg":[4],"assets/initials/fpx_0.svg":[4],"assets/initials/fpx_2.svg":[4],"assets/initials/fpx_3.svg":[4],"assets/initials/fpx_4.svg":[4],"assets/initials/geng_2.svg":[4],"assets/initials/jdg_4.svg":[4],"assets/initials/lev_4.svg":[4],"assets/initials/nova_0.svg":[4],"assets/initials/openMENA0_4.svg":[4],"assets/initials/qualeu13_4.svg":[4],"assets/initials/qualeu16_2.svg":[4],"assets/initials/qualeu16_3.svg":[4],"assets/initials/qualeu17_2.svg":[4],"assets/initials/qualeu17_3.svg":[4],"assets/initials/qualeu20_2.svg":[4],"assets/initials/qualeu20_3.svg":[4],"assets/initials/qualeu20_4.svg":[4],"assets/initials/qualeu24_3.svg":[4],"assets/initials/qualeu25_4.svg":[4],"assets/initials/qualeu5_0.svg":[4],"assets/initials/qualeu5_2.svg":[4],"assets/initials/qualeu5_3.svg":[4],"assets/initials/qualeu6_4.svg":[4],"assets/initials/qualmena0_0.svg":[4],"assets/initials/qualmena0_2.svg":[4],"assets/initials/qualmena0_4.svg":[4],"assets/initials/qualmena1_0.svg":[4],"assets/initials/qualmena1_1.svg":[4],"assets/initials/qualmena1_2.svg":[4],"assets/initials/qualmena1_3.svg":[4],"assets/initials/qualmena3_4.svg":[4],"assets/initials/qualtr0_2.svg":[4],"assets/initials/qualtr1_2.svg":[4],"assets/initials/qualtr3_1.svg":[4],"assets/initials/qualtr4_2.svg":[4],"assets/initials/qualtr4_4.svg":[4],"assets/initials/qualtr7_1.svg":[4],"assets/initials/qualtr7_2.svg":[4],"assets/initials/qualtr7_3.svg":[4],"assets/initials/qualtr7_4.svg":[4],"assets/initials/qualtr8_2.svg":[4],"assets/initials/qualtr8_6.svg":[4],"assets/initials/qualtr9_3.svg":[4],"assets/initials/sen_4.svg":[4],"assets/initials/tl_2.svg":[4],"assets/initials/tyloo_0.svg":[4],"assets/initials/tyloo_3.svg":[4],"assets/initials/tyloo_4.svg":[4],"assets/initials/wolves_2.svg":[4],"assets/initials/xlg_4.svg":[4],"assets/maps/abyss.jpg":[4],"assets/maps/ascent.jpg":[4,5],"assets/maps/bind.jpg":[5],"assets/maps/breeze.jpg":[5],"assets/maps/fracture.jpg":[5],"assets/maps/haven.jpg":[5],"assets/maps/icebox.jpg":[5],"assets/maps/lotus.jpg":[5,6],"assets/maps/pearl.jpg":[6],"assets/maps/split.jpg":[6],"assets/maps/sunset.jpg":[6],"assets/minimaps/abyss.png":[6],"assets/minimaps/ascent.png":[6],"assets/minimaps/bind.png":[6,7],"assets/minimaps/breeze.png":[7],"assets/minimaps/fracture.png":[7],"assets/minimaps/haven.png":[7],"assets/minimaps/icebox.png":[7],"assets/minimaps/lotus.png":[7],"assets/minimaps/pearl.png":[7],"assets/minimaps/split.png":[7],"assets/minimaps/sunset.png":[7],"assets/navigation/club.svg":[7],"assets/navigation/league.svg":[7],"assets/navigation/news.svg":[7],"assets/navigation/overview.svg":[7],"assets/navigation/p_career.svg":[7],"assets/navigation/p_league.svg":[7],"assets/navigation/p_overview.svg":[7],"assets/navigation/p_train.svg":[7],"assets/navigation/settings.svg":[7],"assets/navigation/squad.svg":[7],"assets/navigation/tactics.svg":[7],"assets/navigation/training.svg":[7],"assets/navigation/transfers.svg":[7],"assets/players/100t_0.png":[7],"assets/players/100t_1.png":[7],"assets/players/100t_2.png":[7],"assets/players/100t_3.png":[7],"assets/players/100t_4.png":[7],"assets/players/ag_0.png":[7],"assets/players/ag_2.png":[7],"assets/players/ag_3.png":[7],"assets/players/bbl_0.png":[7],"assets/players/bbl_1.png":[7],"assets/players/bbl_2.png":[7],"assets/players/bbl_3.png":[7],"assets/players/blg_0.png":[7],"assets/players/blg_1.png":[7],"assets/players/blg_2.png":[7],"assets/players/blg_3.png":[7,8],"assets/players/blg_4.png":[8],"assets/players/dfm_0.png":[8],"assets/players/dfm_1.png":[8],"assets/players/dfm_2.png":[8],"assets/players/dfm_3.png":[8],"assets/players/dfm_4.png":[8],"assets/players/drg_0.png":[8],"assets/players/drg_1.png":[8],"assets/players/drg_2.png":[8],"assets/players/drg_3.png":[8],"assets/players/drx_0.png":[8],"assets/players/drx_1.png":[8],"assets/players/drx_2.png":[8],"assets/players/edg_0.png":[8],"assets/players/edg_1.png":[8],"assets/players/edg_2.png":[8],"assets/players/edg_3.png":[8],"assets/players/edg_4.png":[8],"assets/players/envy_0.png":[8],"assets/players/envy_1.png":[8],"assets/players/envy_2.png":[8],"assets/players/envy_3.png":[8],"assets/players/fnc_0.png":[8],"assets/players/fnc_1.png":[8],"assets/players/fnc_2.png":[8],"assets/players/fnc_3.png":[8],"assets/players/fnc_4.png":[8,9],"assets/players/fpx_1.png":[9],"assets/players/fs_0.png":[9],"assets/players/fs_1.png":[9],"assets/players/fs_2.png":[9],"assets/players/fs_3.png":[9],"assets/players/fs_4.png":[9],"assets/players/fut_0.png":[9],"assets/players/fut_1.png":[9],"assets/players/fut_2.png":[9],"assets/players/fut_3.png":[9],"assets/players/fut_4.png":[9],"assets/players/g2_0.png":[9],"assets/players/g2_1.png":[9],"assets/players/g2_2.png":[9],"assets/players/g2_3.png":[9],"assets/players/g2_4.png":[9],"assets/players/geng_0.png":[9],"assets/players/geng_1.png":[9],"assets/players/geng_2.png":[9,10],"assets/players/geng_3.png":[10],"assets/players/geng_4.png":[10],"assets/players/ge_0.png":[10],"assets/players/ge_1.png":[10],"assets/players/ge_2.png":[10],"assets/players/ge_3.png":[10],"assets/players/ge_4.png":[10],"assets/players/gm_0.png":[10],"assets/players/gm_1.png":[10],"assets/players/gm_2.png":[10],"assets/players/gm_3.png":[10],"assets/players/gm_4.png":[10],"assets/players/jdg_0.png":[10],"assets/players/jdg_1.png":[10],"assets/players/jdg_2.png":[10],"assets/players/jdg_3.png":[10],"assets/players/kc_0.png":[10],"assets/players/kc_1.png":[10],"assets/players/kc_2.png":[10],"assets/players/kc_3.png":[10],"assets/players/kc_4.png":[10],"assets/players/kru_0.png":[10,11],"assets/players/kru_1.png":[11],"assets/players/kru_2.png":[11],"assets/players/kru_3.png":[11],"assets/players/kru_4.png":[11],"assets/players/lev_0.png":[11],"assets/players/lev_1.png":[11],"assets/players/lev_2.png":[11],"assets/players/lev_3.png":[11],"assets/players/lev_4.png":[11,12,13,14,15],"assets/players/loud_0.png":[15],"assets/players/loud_1.png":[15],"assets/players/loud_2.png":[15],"assets/players/loud_3.png":[15],"assets/players/loud_4.png":[15],"assets/players/mibr_0.png":[16],"assets/players/mibr_1.png":[16],"assets/players/mibr_2.png":[16],"assets/players/mibr_3.png":[16],"assets/players/mibr_4.png":[16],"assets/players/nova_1.png":[16],"assets/players/nova_2.png":[16],"assets/players/nova_3.png":[16],"assets/players/nova_4.png":[16],"assets/players/nrg_0.png":[16],"assets/players/nrg_1.png":[16],"assets/players/nrg_2.png":[16],"assets/players/nrg_3.png":[16],"assets/players/nrg_4.png":[16],"assets/players/nsf_0.png":[16],"assets/players/nsf_1.png":[16],"assets/players/nsf_2.png":[16],"assets/players/nsf_3.png":[16],"assets/players/nsf_4.png":[16],"assets/players/openMENA0_0.png":[16,17],"assets/players/openMENA0_1.png":[17],"assets/players/openMENA0_2.png":[17],"assets/players/openMENA0_3.png":[17],"assets/players/openMENA1_0.png":[17],"assets/players/openMENA1_1.png":[17],"assets/players/openMENA1_2.png":[17],"assets/players/openMENA1_3.png":[17],"assets/players/openMENA1_4.png":[17],"assets/players/openTR0_0.png":[17],"assets/players/openTR0_1.png":[17],"assets/players/openTR0_2.png":[17],"assets/players/openTR0_3.png":[17],"assets/players/openTR0_4.png":[17],"assets/players/openTR1_0.png":[17],"assets/players/openTR1_1.png":[17],"assets/players/openTR1_2.png":[17],"assets/players/openTR1_3.png":[17],"assets/players/openTR1_4.png":[17],"assets/players/prx_0.png":[17],"assets/players/prx_1.png":[17],"assets/players/prx_2.png":[17],"assets/players/prx_3.png":[17],"assets/players/prx_4.png":[17],"assets/players/qualeu0_0.png":[17],"assets/players/qualeu0_1.png":[17],"assets/players/qualeu0_2.png":[17],"assets/players/qualeu0_3.png":[17],"assets/players/qualeu0_4.png":[17],"assets/players/qualeu13_0.png":[17],"assets/players/qualeu13_1.png":[17],"assets/players/qualeu13_2.png":[17],"assets/players/qualeu13_3.png":[18],"assets/players/qualeu16_0.png":[18],"assets/players/qualeu16_1.png":[18],"assets/players/qualeu16_4.png":[18],"assets/players/qualeu17_0.png":[18],"assets/players/qualeu17_1.png":[18],"assets/players/qualeu17_4.png":[18],"assets/players/qualeu18_0.png":[18],"assets/players/qualeu18_1.png":[18],"assets/players/qualeu18_2.png":[18],"assets/players/qualeu18_3.png":[18],"assets/players/qualeu18_4.png":[18],"assets/players/qualeu1_0.png":[18],"assets/players/qualeu1_1.png":[18],"assets/players/qualeu1_2.png":[18],"assets/players/qualeu1_3.png":[18],"assets/players/qualeu1_4.png":[18],"assets/players/qualeu20_0.png":[18,19],"assets/players/qualeu20_1.png":[19],"assets/players/qualeu21_0.png":[19],"assets/players/qualeu21_1.png":[19],"assets/players/qualeu21_2.png":[19],"assets/players/qualeu21_3.png":[19],"assets/players/qualeu21_4.png":[19],"assets/players/qualeu24_0.png":[19],"assets/players/qualeu24_1.png":[19],"assets/players/qualeu24_2.png":[19],"assets/players/qualeu24_4.png":[19],"assets/players/qualeu25_0.png":[19],"assets/players/qualeu25_1.png":[19],"assets/players/qualeu25_2.png":[19],"assets/players/qualeu25_3.png":[19],"assets/players/qualeu3_0.png":[19],"assets/players/qualeu3_1.png":[19],"assets/players/qualeu3_2.png":[19],"assets/players/qualeu3_3.png":[19],"assets/players/qualeu3_4.png":[19],"assets/players/qualeu4_0.png":[19],"assets/players/qualeu4_1.png":[19],"assets/players/qualeu4_2.png":[19,20],"assets/players/qualeu4_3.png":[20],"assets/players/qualeu4_4.png":[20],"assets/players/qualeu5_1.png":[20],"assets/players/qualeu5_4.png":[20],"assets/players/qualeu6_0.png":[20],"assets/players/qualeu6_1.png":[20],"assets/players/qualeu6_2.png":[20],"assets/players/qualeu6_3.png":[20],"assets/players/qualmena0_1.png":[20],"assets/players/qualmena0_3.png":[20],"assets/players/qualmena1_4.png":[20],"assets/players/qualmena3_0.png":[20],"assets/players/qualmena3_1.png":[20],"assets/players/qualmena3_2.png":[20],"assets/players/qualmena3_3.png":[20],"assets/players/qualtr0_0.png":[20],"assets/players/qualtr0_1.png":[20],"assets/players/qualtr0_3.png":[20],"assets/players/qualtr0_4.png":[20],"assets/players/qualtr1_0.png":[20],"assets/players/qualtr1_1.png":[20],"assets/players/qualtr1_3.png":[20],"assets/players/qualtr1_4.png":[20],"assets/players/qualtr2_0.png":[20],"assets/players/qualtr2_1.png":[20],"assets/players/qualtr2_2.png":[20,21],"assets/players/qualtr2_3.png":[21],"assets/players/qualtr2_4.png":[21],"assets/players/qualtr3_0.png":[21],"assets/players/qualtr3_2.png":[21],"assets/players/qualtr3_3.png":[21],"assets/players/qualtr3_4.png":[21],"assets/players/qualtr4_0.png":[21],"assets/players/qualtr4_1.png":[21],"assets/players/qualtr4_3.png":[21],"assets/players/qualtr5_0.png":[21],"assets/players/qualtr5_1.png":[21],"assets/players/qualtr5_2.png":[21],"assets/players/qualtr5_3.png":[21],"assets/players/qualtr5_4.png":[21],"assets/players/qualtr7_0.png":[21],"assets/players/qualtr8_0.png":[21],"assets/players/qualtr8_1.png":[21],"assets/players/qualtr8_3.png":[21],"assets/players/qualtr8_4.png":[21],"assets/players/qualtr8_5.png":[21],"assets/players/qualtr9_0.png":[21],"assets/players/qualtr9_1.png":[21],"assets/players/qualtr9_2.png":[21],"assets/players/qualtr9_4.png":[21],"assets/players/rrq_0.png":[21],"assets/players/rrq_1.png":[21],"assets/players/rrq_2.png":[22],"assets/players/rrq_3.png":[22],"assets/players/rrq_4.png":[22],"assets/players/secret_0.png":[22],"assets/players/secret_1.png":[22],"assets/players/secret_2.png":[22],"assets/players/secret_3.png":[22],"assets/players/secret_4.png":[22],"assets/players/sen_0.png":[22],"assets/players/sen_1.png":[22],"assets/players/sen_2.png":[22],"assets/players/sen_3.png":[22],"assets/players/t1_0.png":[22],"assets/players/t1_1.png":[22],"assets/players/t1_2.png":[22],"assets/players/t1_3.png":[22],"assets/players/t1_4.png":[22],"assets/players/th_0.png":[22],"assets/players/th_1.png":[22],"assets/players/th_2.png":[22],"assets/players/th_3.png":[22],"assets/players/th_4.png":[22],"assets/players/titan_0.png":[22],"assets/players/titan_1.png":[22],"assets/players/titan_2.png":[22],"assets/players/titan_3.png":[22],"assets/players/titan_4.png":[22],"assets/players/tl_0.png":[22],"assets/players/tl_1.png":[23],"assets/players/tl_2.png":[23],"assets/players/tl_3.png":[23],"assets/players/tl_4.png":[23],"assets/players/trace_0.png":[23],"assets/players/trace_1.png":[23],"assets/players/trace_2.png":[23],"assets/players/trace_3.png":[23],"assets/players/trace_4.png":[23],"assets/players/tyloo_1.png":[23],"assets/players/tyloo_2.png":[23],"assets/players/vit_0.png":[23],"assets/players/vit_1.png":[23],"assets/players/vit_2.png":[23],"assets/players/vit_3.png":[23],"assets/players/vit_4.png":[23],"assets/players/wolves_0.png":[23],"assets/players/wolves_1.png":[23],"assets/players/wolves_3.png":[23],"assets/players/wolves_4.png":[23],"assets/players/xlg_0.png":[23],"assets/players/xlg_1.png":[23],"assets/players/xlg_2.png":[23],"assets/players/xlg_3.png":[23],"assets/players/xlg_4.png":[23,24],"assets/players/zeta_0.png":[24],"assets/players/zeta_1.png":[24],"assets/players/zeta_2.png":[24],"assets/players/zeta_3.png":[24],"assets/players/zeta_4.png":[24],"assets/sponsors/2.png":[24,25],"assets/sponsors/4.png":[25],"assets/sponsors/5.png":[25],"assets/teams/100t.png":[25],"assets/teams/ag.png":[25],"assets/teams/bbl.png":[25],"assets/teams/blg.png":[25],"assets/teams/dfm.png":[25],"assets/teams/drg.png":[25],"assets/teams/drx.png":[25],"assets/teams/edg.png":[25],"assets/teams/envy.png":[25],"assets/teams/fnc.png":[25],"assets/teams/fpx.png":[25],"assets/teams/fs.png":[25],"assets/teams/fut.png":[25],"assets/teams/g2.png":[25],"assets/teams/ge.png":[25],"assets/teams/geng.png":[25],"assets/teams/gm.png":[25],"assets/teams/jdg.png":[25],"assets/teams/kc.png":[25],"assets/teams/kru.png":[25],"assets/teams/lev.png":[25],"assets/teams/loud.png":[25],"assets/teams/mibr.png":[25],"assets/teams/nova.png":[25],"assets/teams/nrg.png":[25],"assets/teams/nsf.png":[25],"assets/teams/openMENA0.png":[25],"assets/teams/openMENA1.png":[25],"assets/teams/openTR0.png":[25],"assets/teams/openTR1.png":[25],"assets/teams/prx.png":[25],"assets/teams/qualeu0.png":[25],"assets/teams/qualeu1.png":[25],"assets/teams/qualeu13.png":[25],"assets/teams/qualeu16.png":[26],"assets/teams/qualeu17.png":[26],"assets/teams/qualeu18.png":[26],"assets/teams/qualeu21.png":[26],"assets/teams/qualeu24.png":[26],"assets/teams/qualeu25.png":[26],"assets/teams/qualeu3.png":[26],"assets/teams/qualeu4.png":[26],"assets/teams/qualeu5.png":[26],"assets/teams/qualeu6.png":[26],"assets/teams/qualmena1.png":[26],"assets/teams/qualmena3.png":[26],"assets/teams/qualtr0.png":[26],"assets/teams/qualtr1.png":[26],"assets/teams/qualtr2.png":[26],"assets/teams/qualtr3.png":[26],"assets/teams/qualtr4.png":[26],"assets/teams/qualtr5.png":[26],"assets/teams/qualtr7.png":[26],"assets/teams/qualtr8.png":[26],"assets/teams/qualtr9.png":[26],"assets/teams/rrq.png":[26],"assets/teams/secret.png":[26],"assets/teams/sen.png":[26],"assets/teams/t1.png":[26],"assets/teams/th.png":[26],"assets/teams/titan.png":[26],"assets/teams/tl.png":[26],"assets/teams/trace.png":[26],"assets/teams/tyloo.png":[26],"assets/teams/vit.png":[26],"assets/teams/wolves.png":[26],"assets/teams/xlg.png":[26],"assets/teams/zeta.png":[26]});
 ;/* js/util.js */
 /* Ortak yardımcılar / Shared helpers */
 const U = {
@@ -2785,12 +2789,12 @@ const sponsorLogos=["https://cdn.offstage.gg/internal-uploads/images/895d745327b
 function profileImage(id, cls) {
   const entry = MEDIA[id];
   const custom=typeof Portrait==='undefined'?'':Portrait.get(id);
-  if(custom)return '<img class="profile-art ready '+cls+'" src="'+custom+'" alt="">';
+  if(custom)return '<img class="profile-art ready '+cls+'" data-art="'+custom+'" alt="">';
   if(['fut','kc','gm','vit'].includes(id))cls+=' light-plate';
   if (!/^[a-z0-9]+(?:_[0-9]+)?$/i.test(id)) return '';
-  if(INITIALS.has(id))return '<img class="profile-art '+cls+'" loading="lazy" alt="Oyuncu monogramı" src="assets/initials/'+id+'.svg">';
+  if(INITIALS.has(id))return '<img class="profile-art '+cls+'" loading="lazy" alt="Oyuncu monogramı" data-art="assets/initials/'+id+'.svg">';
   const local = 'assets/' + (id.includes('_') ? 'players/' : 'teams/') + id + '.png';
-  return `<img class="profile-art ${cls}" loading="lazy" referrerpolicy="no-referrer" alt="${U.esc(entry?.[0] || '')}" src="${local}" data-remote="${entry?.[1] || (INITIALS.has(id)?'assets/initials/'+id+'.svg':'')}">`;
+  return `<img class="profile-art ${cls}" loading="lazy" referrerpolicy="no-referrer" alt="${U.esc(entry?.[0] || '')}" data-art="${local}" data-remote="${entry?.[1] || (INITIALS.has(id)?'assets/initials/'+id+'.svg':'')}">`;
 }
 // Keep the local artwork visible until the remote image has decoded.
 document.addEventListener('load', e=>{
@@ -2834,7 +2838,7 @@ const Art = (function () {
   function agentIcon(name) { return REAL_AGENTS[name] || null; }
   function agentImg(name, cls) {
     const src = REAL_AGENTS[name]; if (!src) return '';
-    return '<img class="av agent-av ' + (cls || '') + '" src="' + src + '" alt="' + esc(name) + '" title="' + esc(name) + '" loading="lazy" draggable="false">';
+    return '<img class="av agent-av ' + (cls || '') + '" data-art="' + src + '" alt="' + esc(name) + '" title="' + esc(name) + '" loading="lazy" draggable="false">';
   }
 
   /* ================= Takım armaları ================= */
@@ -2856,7 +2860,7 @@ const Art = (function () {
   ];
   function crest(t, big) {
     if (!t) return '';
-    const h = U.hash(String(t.id || t.tag || 'x'));
+    const h = t.custom&&t.emblem?U.hash('club-emblem-'+t.emblem):U.hash(String(t.id || t.tag || 'x'));
     const base = t.color || '#ff4655';
     const shape = SHAPES[h % SHAPES.length];
     const glyph = GLYPHS[((h >>> 3) % GLYPHS.length)] || GLYPHS[0];
@@ -2948,7 +2952,7 @@ const Art = (function () {
     return avCache[key];
   }
   function avatarImg(role, seed, cls) {
-    return '<img class="av ' + (cls || '') + '" src="' + roleAvatar(role, seed) + '" alt="" loading="lazy">';
+    return '<img class="av ' + (cls || '') + '" data-art="' + roleAvatar(role, seed) + '" alt="" loading="lazy">';
   }
 
   /* ================= Harita illüstrasyonları ================= */
@@ -3100,7 +3104,7 @@ const Art = (function () {
     return artCache[name];
   }
   function mapImg(name, cls) {
-    return '<img class="map-art ' + (cls || '') + '" src="' + mapArt(name) + '" alt="" draggable="false">';
+    return '<img class="map-art ' + (cls || '') + '" data-art="' + mapArt(name) + '" alt="" draggable="false">';
   }
 
   return { crest: crest, roleAvatar: roleAvatar, avatarImg: avatarImg, mapArt: mapArt, mapImg: mapImg, agentIcon: agentIcon, agentImg: agentImg, REAL_MAPS: REAL_MAPS, REAL_AGENTS: REAL_AGENTS };
@@ -5485,10 +5489,10 @@ const Spatial = (function () {
     const smokes = [];
     let frames = record ? [] : null;
    let firstKill = null, fk = null, cl = null, planter = null, defuser = null;
-    let planted = false, spike = null, plantDoneAt = 0;
+    let planted = false, spike = null, plantDoneAt = 0, halfDefused=false;
     let alert = false, alertSite = null;
     let time = 0, tick = 0, winnerKey = null, how = 'elim';
-    let lastStandLeft = { A: 1, B: 1 };
+    let lastStandLeft = { A: 0, B: 0 };
     let prevAliveA = 5, prevAliveD = 5;
     let fakeGone = false, mainGo = planType !== 'fake', mainHit = false;
     const presence = {}; siteIds.forEach(function (id) { presence[id] = -99; });
@@ -5529,7 +5533,7 @@ const Spatial = (function () {
           const d = Math.hypot(a.x - oc.cx, a.y - oc.cy);
           if (d < bd) { bd = d; best = a; }
         }
-        if (best && alive.length - anchors.length > 2) { anchors.push(best); setDest(map, best, siteSpots[os][best.spotIdx % 5]); }
+        if (best && !mainHit && alive.length - anchors.length > 2) { anchors.push(best); setDest(map, best, siteSpots[os][best.spotIdx % 5]); }
       }
       const s = map.sites[site];
       const rot = alive.filter(function (a) { return anchors.indexOf(a) < 0&&a.style!=='retake'; });
@@ -5641,7 +5645,7 @@ const Spatial = (function () {
       /* bölgeyi tutan taraf (plant öncesi savunma, plant sonrası saldırı) avantajlıdır */
       const holding = (ag.side === 'def' && !planted) || (ag.side === 'atk' && planted);
       if (holding) aim += onSite ? .075 : .04;
-      if(ag.side==='def'&&!planted&&!ag.path.length)aim+=.025;
+      if(ag.side==='def'&&!planted&&!ag.path.length)aim+=.035;
       if(agents.filter(p=>p.alive&&p.key===ag.key).length===1)aim+=(ag.clutchSkill-75)*.0015
       const distF = Math.max(0.3, Math.min(1.12, 1.22 - dist * 0.045));
       if(!target.alive||!los(map,ag.x,ag.y,target.x,target.y)||smokeBlocked(smokes,ag.x,ag.y,target.x,target.y))return;
@@ -5660,7 +5664,7 @@ const Spatial = (function () {
         target.shield+= (target.shieldBonus||0)-absorb;target.shieldBonus=0;dmg-=absorb;
         toX = target.x; toY = target.y;
         if (target.planting) { target.planting = false; target.plantP = 0; if (record && events.length < 5000) events.push({ t: +t.toFixed(2), e: 'plantE', pi: target.i }); }
-        if (target.defusing) { target.defusing = false; target.defuseP = 0; if (record && events.length < 5000) events.push({ t: +t.toFixed(2), e: 'defE', pi: target.i }); }
+        // Damage alone does not stop a defuse. Death or voluntarily taking a fight does.
         ag.dmg+=Math.min(dmg,target.hp);target.hp-=dmg;
         target.recentDmg.push({ pid: ag.pid, t: t, dmg: dmg });
         if (target.recentDmg.length > 6) target.recentDmg.shift();
@@ -5706,12 +5710,18 @@ const Spatial = (function () {
       }
 
       for (let ai = 0; ai < agents.length; ai++) {
-        const ag = agents[ai];
+        const ag = agents[(ai+(tick%2)*5)%10];
         if (!ag.alive) continue;
         if(Passages.ride(ag,time))continue;
-        if(planted&&ag.side==='def'&&!ag.defusing&&time-plantDoneAt>SPIKE_TIME-DEFUSE_TIME&&['Operator','Vandal'].includes(ag.gun)&&!agents.some(a=>a.alive&&a.defusing)){
+        if(planted&&ag.side==='def'&&!ag.defusing&&time-plantDoneAt>SPIKE_TIME-(halfDefused?DEFUSE_TIME/2:DEFUSE_TIME)&&['Operator','Vandal'].includes(ag.gun)&&!agents.some(a=>a.alive&&a.defusing)){
           const [x,y]=map.spawnD.cells[0]
           setDest(map,ag,{x,y});stepPath(ag,ag.speed,DT);continue
+        }
+        if(!planted&&ag.side==='atk'&&time<(ag.style==='rush'?.2:.65))continue;
+        if(planted&&ag.side==='def'&&ag.role==='controller'&&ag.smokesLeft===2&&Math.hypot(ag.x-spike.x,ag.y-spike.y)<7&&!smokes.some(s=>s.on&&Math.hypot(s.x-spike.x,s.y-spike.y)<s.r)){
+          ag.smokesLeft--
+          smokes.push({x:spike.x,y:spike.y,r:SMOKE_R,on:true,until:time+SMOKE_TIME,k:ag.key,pi:ag.i})
+          if(record)events.push({t:time,e:'smoke',duration:SMOKE_TIME,x:spike.x,y:spike.y,r:SMOKE_R,k:ag.key,pi:ag.i,s:siteId})
         }
         if(ag.pending){setDest(map,ag,ag.pending);ag.pending=null}
         /* en yakın görünür düşman */
@@ -5731,13 +5741,13 @@ const Spatial = (function () {
           if (d <= ENGAGE && d < vd && los(map, ag.x, ag.y, e.x, e.y) && !smokeBlocked(smokes, ag.x, ag.y, e.x, e.y)) { vd = d; vis = e; }
         }
         if (vis) {
-          if(ag.defusing&&time-plantDoneAt+DEFUSE_TIME-ag.defuseP>=SPIKE_TIME-.45){
+          if(ag.defusing&&(ag.defuseP>DEFUSE_TIME-.8||time-plantDoneAt+DEFUSE_TIME-ag.defuseP>=SPIKE_TIME-.45)){
             ag.defuseP+=DT;
             if(ag.defuseP>=DEFUSE_TIME){defuser=ag.pid;ag.defuses++;how='defuse';winnerKey=defKey;if(record)events.push({t:time,e:'defuse',p:ag.pid,pi:ag.i});break}
             continue
           }
           if(ag.defusing){
-            ag.defusing=false;ag.defuseP=0;
+            ag.defusing=false;ag.defuseP=0;ag.baitUntil=time+.8;
             if(record)events.push({t:+time.toFixed(2),e:'defE',pi:ag.i})
           }
           ag.ang=Math.atan2(vis.y-ag.y,vis.x-ag.x);ag.lastSeen={x:vis.x,y:vis.y,t:time};
@@ -5754,7 +5764,7 @@ const Spatial = (function () {
           }
           if (ag.target !== vis) {
             ag.target = vis;
-            ag.reactUntil = time + reactTime(ag)*(ag.tradeUntil>time?.7:1) + (ag.hadTarget ? 0.06 : 0) + (time < ag.flashUntil ? 0.55 : 0);
+            ag.reactUntil = time + reactTime(ag)*(ag.tradeUntil>time?.7:ag.side==='def'&&!planted&&!ag.path.length?.78:1) + (ag.hadTarget ? 0.06 : 0) + (time < ag.flashUntil ? 0.55 : 0);
             ag.hadTarget = true;
           }
           ag.ang = Math.atan2(vis.y - ag.y, vis.x - ag.x);
@@ -5807,7 +5817,7 @@ const Spatial = (function () {
             fire(ag, vis, time);
             ag.cool = time + (ag.gun==="Operator"?1.35:0)+SHOT_INTERVAL * (0.9 + rng() * 0.25);
           }
-          if(ag.gun==='Operator'||ag.style==='antiEco'||ag.planting)continue;
+          if(ag.gun==='Operator'||ag.style==='antiEco'||ag.planting||ag.side==='def'&&!planted)continue;
           if (time < ag.dashUntil&&!ag.isCarrier) {
             setDest(map, ag, freeCell(map, Math.floor(vis.x), Math.floor(vis.y)));
             stepPath(ag, ag.speed * 1.35 * slowF(ag, time), DT);
@@ -5819,7 +5829,11 @@ const Spatial = (function () {
           const angle=Math.atan2(cue.y-ag.y,cue.x-ag.x)-ag.ang;
           ag.ang+=U.clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.65,.65);
           if(time<ag.heard?.until&&Math.abs(angle)>.65&&!ag.hadTarget){ag.velocity=0;continue}
-        }else if(!ag.path.length&&tick%23===ag.i&&ag.gun!=='Operator')ag.ang+=1.15;
+        }else if(!ag.path.length&&tick%23===ag.i){
+          const point=planted?spike:ag.side==='def'?map.spawnA:map.spawnD
+          const angle=Math.atan2(point.y-ag.y,point.x-ag.x)
+          ag.ang=angle+Math.sin(time*1.2+ag.i)*(ag.gun==='Operator'?.2:.84)
+        }
         if(!planted&&!ag.hadTarget&&ag.style!=='rush'&&ag.path.length){
           const fog=smokes.find(s=>s.on&&Math.hypot(s.x-ag.x,s.y-ag.y)>s.r&&smokeBlocked([s],ag.x,ag.y,ag.path[0].x+.5,ag.path[0].y+.5));
           if(fog){if(ag.fog!==fog){ag.fog=fog;ag.hold=time+(ag.style==='antiEco'?2.2:.65)}
@@ -5917,7 +5931,7 @@ const Spatial = (function () {
             if (near === ag) {
               setDest(map, ag, freeCell(map, Math.floor(spike.x), Math.floor(spike.y)));
               if (!ag.defusing && Math.hypot(ag.x - spike.x, ag.y - spike.y) < 1.05 && walkLine(map,ag.x,ag.y,spike.x,spike.y)) {
-                ag.defusing = true; ag.defuseP = 0;
+                ag.defusing = true; ag.defuseP = halfDefused?DEFUSE_TIME/2:0;
                 if (record && events.length < 5000) events.push({ t: +time.toFixed(2), e: 'defS', pi: ag.i });
               }
             }
@@ -5927,7 +5941,8 @@ const Spatial = (function () {
             }
             if (ag.defusing) {
               ag.defuseP += DT;
-              if(!ag.baited&&ag.defuseP>.4&&aliveOf('atk')&&time-plantDoneAt<SPIKE_TIME-DEFUSE_TIME-6&&ag.lastSeen&&time-ag.lastSeen.t<5){
+              if(ag.defuseP>=DEFUSE_TIME/2)halfDefused=true;
+              if(!halfDefused&&!ag.baited&&ag.defuseP>.4&&aliveOf('atk')&&time-plantDoneAt<SPIKE_TIME-DEFUSE_TIME-6&&ag.lastSeen&&time-ag.lastSeen.t<5){
                 ag.baited=true;ag.baitUntil=time+1;interrupt(ag,time);continue
               }
               if (ag.defuseP >= DEFUSE_TIME) {
@@ -5972,6 +5987,8 @@ const Spatial = (function () {
       if (planted && time - plantDoneAt >= SPIKE_TIME) { winnerKey = atkKey; how = 'spike'; break; }
       if (!planted && time >= ROUND_TIME) { winnerKey = defKey; how = 'time'; break; }
       const aliveA = aliveOf('atk'), aliveD = aliveOf('def');
+      if(aliveA===1&&aliveD&&prevAliveA>1)agents.find(a=>a.alive&&a.side==='atk').attempt=true;
+      if(aliveD===1&&aliveA&&prevAliveD>1)agents.find(a=>a.alive&&a.side==='def').attempt=true;
       if (aliveA === 1 && prevAliveA > 1) lastStandLeft[atkKey] = aliveD;
       if (aliveD === 1 && prevAliveD > 1) lastStandLeft[defKey] = aliveA;
       prevAliveA = aliveA; prevAliveD = aliveD;
@@ -6000,7 +6017,7 @@ const Spatial = (function () {
     if (winnerKey) {
       const winSide = winnerKey === atkKey ? 'atk' : 'def';
       const alive = agents.filter(function (a) { return a.alive && a.side === winSide; });
-      if (alive.length === 1) {
+      if (alive.length === 1&&lastStandLeft[winnerKey]>0) {
         alive[0].clutch++;
         cl = { pid: alive[0].pid, left: Math.max(1, Math.min(4, lastStandLeft[winnerKey] || 1)) };
       }
@@ -6016,7 +6033,7 @@ const Spatial = (function () {
       }
     }
     const stats = agents.map(function (ag) {
-      return { pid: ag.pid, team: ag.key, k: ag.k, d: ag.d, a: ag.a, fk: ag.fk, fd: ag.fd, clutch: ag.clutch, plants: ag.plants, defuses: ag.defuses, dmg: ag.dmg, hsKills: ag.hsKills };
+      return { pid: ag.pid, team: ag.key, attempt:!!ag.attempt, k: ag.k, d: ag.d, a: ag.a, fk: ag.fk, fd: ag.fd, clutch: ag.clutch, plants: ag.plants, defuses: ag.defuses, dmg: ag.dmg, hsKills: ag.hsKills };
     });
     return {
       winnerKey: winnerKey, how: how, fk: fk, cl: cl, planter: planter, defuser: defuser, stats: stats,
@@ -6963,13 +6980,25 @@ const Tour = (function () {
 ;/* js/desk.js */
 const Desk=(()=>{
  const roster=c=>c.players.filter(p=>p.teamId===c.userTeamId)
- const reserved=c=>c.players.filter(p=>p.loanOwner===c.userTeamId).length
+ const reserved=c=>c.players.filter(p=>p.loanOwner===c.userTeamId||p.pre?.to===c.userTeamId).length
  function note(c,tr){
    c.news.unshift({tr,en:tr,type:'offer',season:c.season,week:c.week,phase:c.phase})
  }
  function finish(c,force=false){
    if(c.mode!=='manager')return
    for(const p of c.players)if(p.loanOwner&&(force||c.week>=p.returnWeek)){
+     const sale=p.purchase
+     delete p.purchase
+     if(sale&&(sale.type==='must'||(sale.type==='option'&&p.form>=65))){
+       const target=p.teamId
+       p.teamId=p.loanOwner
+       Season.transfer(c,p,target,sale.price,'Kiralıktan satın alma')
+       p.teamId=target;delete p.loanOwner;delete p.returnWeek;delete p.wageShare;delete p.release
+       p.contract=3;p.wage=Game.wageFor(p.ovr,p.age)
+       Office.post(c,sale.price,'Satın alma · '+p.name)
+       note(c,Game.team(target).name+' · '+p.name+' için '+U.money(sale.price)+' ödedi.')
+       continue
+     }
      Season.transfer(c,p,p.loanOwner,0,'Kiralıktan dönüş')
      p.teamId=p.loanOwner;delete p.wageShare;delete p.loanOwner;delete p.returnWeek
      note(c,p.name+' kiralıktan döndü.')
@@ -7005,7 +7034,13 @@ const Desk=(()=>{
    const clubs=c.teams.filter(t=>t.id!==c.userTeamId&&!/^open(NA|LATAM|APAC)/.test(t.id)&&(coach? !Object.keys(c.staffAway||{}).some(id=>c.staffAway[id]===t.id&&Office.staff[id].job===coach.job):c.players.filter(q=>q.teamId===t.id).length<8))
    if(!clubs.length)return
    const fee=Math.max(1000,Math.round((coach?p.fee:Game.valueFor(p))*(loan?.16:1)*(.9+r()*.35)/1000)*1000)
-   send({type:'offer',name:p.name,...(coach?{coach:p.id}:{pid:p.id}),from:U.choice(clubs,r).id,fee,loan,limit:Math.round(fee*(1.07+r()*.24))})
+   const bid=U.choice(clubs,r)
+   if(!coach&&!loan&&clubs.length>1&&p.ovr>=78&&c.week%4===1){
+     const rival=U.choice(clubs.filter(t=>t.id!==bid.id),r)
+     note(c,'Transfer gündemi · '+p.name+' için '+bid.name+' ve '+rival.name+' yarışıyor.')
+     send({type:'offer',name:p.name,pid:p.id,from:rival.id,fee:Math.round(fee*1.05),limit:Math.round(fee*1.2)})
+   }
+   send({type:'offer',name:p.name,...(coach?{coach:p.id}:{pid:p.id}),from:bid.id,fee,loan,limit:Math.round(fee*(1.07+r()*.24))})
  }
  function respond(c,id,action,amount){
    const o=c.inbox.find(o=>o.id===id&&o.status==='pending')
@@ -7045,7 +7080,10 @@ const Desk=(()=>{
      const option=!!UI.$('deal-'+id)?.checked
      Season.transfer(c,p,o.from,o.fee,o.loan?'Kiralama':'Satış')
      if(option)o.fee=Math.round(o.fee*(o.loan?1.15:.9))
-     if(o.loan){p.wageShare=option?50:0;p.loanOwner=c.userTeamId;p.returnWeek=c.week+6}
+     if(o.loan){p.wageShare=option?50:0;p.loanOwner=c.userTeamId;p.returnWeek=c.week+6
+       const type=UI.$('buyout-'+id)?.value
+       if(['must','option'].includes(type))p.purchase={type,price:Math.round(Game.valueFor(p)*(type==='must'?.75:.95))}
+     }
      else{if(option)p.share=15;delete p.release;p.contract=2;p.wage=Game.wageFor(p.ovr,p.age)}
      c.moves[0].fee=o.fee;p.teamId=o.from;Game.fixTactics()
    }
@@ -7057,7 +7095,8 @@ const Desk=(()=>{
  }
  function loans(c){
    const rows=[...c.players.filter(p=>p.loanOwner===c.userTeamId).map(p=>[p.name,p.teamId,p.returnWeek]),...Object.values(c.staffLoans||{}).map(j=>[Office.staff[j.id].name,c.staffAway[j.id],j.until])]
-   return rows.length?'<section class="card"><h3>Kiralık gönderilenler</h3>'+rows.map(([name,id,end])=>'<p>'+U.esc(name)+' · '+U.esc(Game.team(id).name)+' · '+(end-c.week)+' hafta kaldı</p>').join('')+'<small>En geç sezon sonunda dönerler. Kadro yerleri ayrıldı.</small></section>':''
+   const signed=c.players.filter(p=>p.pre?.to===c.userTeamId).map(p=>'<p class="card">Ön anlaşma · '+U.esc(p.name)+' · '+U.money(p.pre.wage)+'/ay · '+p.pre.years+' yıl</p>').join('')
+   return signed+(rows.length?'<section class="card"><h3>Kiralık gönderilenler</h3>'+rows.map(([name,id,end])=>'<p>'+U.esc(name)+' · '+U.esc(Game.team(id).name)+' · '+(end-c.week)+' hafta kaldı</p>').join('')+'<small>Satın alma maddeleri en geç sezon sonunda sonuçlanır. Kadro yerleri ayrıldı.</small></section>':'')
  }
  function row(o){
    const c=STATE.career
@@ -7067,6 +7106,7 @@ const Desk=(()=>{
    return '<article class="card"><b>'+U.esc(p.name)+'</b> · '+(request?'Oyuncu mesajı':o.coach!=null?'Teknik ekip':'Oyuncu')+
     '<p>'+(request?U.esc(o.text):U.esc(Game.team(o.from).name)+' · '+(o.loan?'6 hafta kiralık (en geç sezon sonu)':'Transfer')+' · '+U.money(o.fee))+'</p>'+
     (o.deadline?'<small>'+ (o.deadline-c.week)+' hafta kaldı</small>':'')+
+    (o.loan&&o.coach==null?'<select class="input" id="buyout-'+U.esc(o.id)+'"><option value="none">Dönüş garantili</option><option value="option">Opsiyon · form ≥65 · '+U.money(Math.round(Game.valueFor(p)*.95))+'</option><option value="must">Zorunlu satın alma · '+U.money(Math.round(Game.valueFor(p)*.75))+'</option></select>':'')+
     (!request&&o.coach==null?'<p>'+((p.morale<60||Season.trait(p,'loyalty')<40)?'Ayrılığa sıcak bakıyor.':'Takımda kalmaya istekli.')+'</p><label><input type="checkbox" id="deal-'+U.esc(o.id)+'">'+(o.loan?'Maaşın %50’sini öde · %15 fazla gelir':'%10 indirim · sonraki satıştan %15 pay')+'</label><div class="btn-row"><button class="btn small" data-act="season" data-id="talk-'+U.esc(p.id)+'">Görüş</button><button class="btn small" data-act="openRenew" data-pid="'+U.esc(p.id)+'">Yeni sözleşme</button></div>':'')+
     (!request&&!o.counter?'<input class="input" id="price-'+U.esc(o.id)+'" type="number" aria-label="Karşı teklif" value="'+Math.ceil(o.fee*1.1)+'">'+button('counterBid','Karşı teklif gönder'):'')+
     '<div class="btn-row">'+button('acceptOffer',request?'Destekle · $3K · +5 moral · '+(o.rest?'+12 enerji':'+6 form'):'Kabul et')+
@@ -7316,14 +7356,14 @@ const Game = (function () {
     reindex();
     if(opts.org&&mode==='manager'){
       const t=team(S.userTeamId)
-      Object.assign(t,{name:opts.org.name,tag:opts.org.name.slice(0,3).toUpperCase(),custom:true,color:opts.org.color})
+      Object.assign(t,{name:opts.org.name,tag:opts.org.name.slice(0,3).toUpperCase(),custom:true,emblem:opts.org.emblem||0,color:opts.org.color})
       const free=S.players.filter(p=>!p.teamId).sort((a,b)=>b.ovr-a.ovr)
       for(const p of S.players)if(p.teamId===t.id)p.teamId=null
       for(const role of ['duelist','controller','initiator','sentinel','flex']){
-        const p=free.find(x=>x.role===role);p.teamId=t.id;p.contract=2
+        const p=free.find(x=>x.role===role&&x.id===opts.org.five?.[role])||free.find(x=>x.role===role);p.teamId=t.id;p.contract=2
       }
       for(const id of Object.values(S.staff))S.released[id]=true
-      S.staff={};S.contracts={};S.budget=opts.org.budget
+      S.staff={};S.contracts={};S.budget=opts.org.budget;S.tactics=defaultTactics(t.id)
     }
     S.board = boardObjective(S.userTeamId);
     if (mode === 'player') S.tactics = null;
@@ -7464,6 +7504,14 @@ const Game = (function () {
     m.sa = series.score[0]; m.sb = series.score[1]; m.w = series.winner; m.played = true;
     const comp = m.comp || S.phase;
     /* Şampiyonluk Puanı: her galibiyet CP kazandırır */
+    for(const id of [m.a,m.b]){
+      const t=team(id),other=id===m.a?m.b:m.a
+      t.results=[{won:id===m.w,vs:team(other).tag,score:(id===m.a?series.score:series.score.slice().reverse()).join('–'),maps:series.maps.map(r=>[r.map,id===m.a?r.sa>r.sb:r.sb>r.sa])},...(t.results||[])].slice(0,10)
+      if(S.mode==='manager'&&id!==S.userTeamId&&t.results.length>=5&&t.results.slice(0,5).every(r=>!r.won)){
+        const coach=Office.staff.find(j=>j.job==='head'&&j.team===id&&!S.released[j.id]&&S.staff.head!==j.id&&!S.staffAway?.[j.id])
+        if(coach){S.released[coach.id]=true;addNews(t.name+' beş yenilgi sonrası '+coach.name+' ile yollarını ayırdı.',t.name+' released '+coach.name,'info')}
+      }
+    }
     const stage=(S.stageRatings??={})[comp]??={};
     for(const [id,a] of Object.entries(series.agg)){
       const stat=stage[id]??={sum:0,n:0};stat.sum+=a.ratingSum||0;stat.n+=a.maps||0
@@ -7689,7 +7737,7 @@ const Game = (function () {
     const used = {};
     for (let i = 0; i < n; i++) {
       const p = U.choice(roster, r);
-      if (!p || used[p.id]) continue;
+      if (!p || used[p.id]||p.loanOwner) continue;
       used[p.id] = true;
       const others = S.teams.filter(function (t) { return t.id !== S.userTeamId && S.players.filter(function (x) { return x.teamId === t.id; }).length < MAX_ROSTER; });
       if (!others.length) continue;
@@ -7796,7 +7844,7 @@ const Game = (function () {
         }
         if (p.age >= 34 || (p.age >= 32 && p.ovr < 70)) {
           if (p.teamId === S.userTeamId) report.retired.push({ pid: p.id, name: p.name, age: p.age, ovr: p.ovr });
-          if (p.teamId) p.retired = true;
+          p.retired = true;
         }
       }
       if (!isMe && !p.retired) p.contract = Math.max(0, p.contract - 1);
@@ -7806,9 +7854,16 @@ const Game = (function () {
     reindex();
     S.players.forEach(function (p) {
       if (p.id === S.playerId) return;
+      if(p.pre&&p.contract<=0){
+        const {to,years,wage,bonus}=p.pre
+        Season.transfer(S,p,to,0,'Ön anlaşma')
+        p.teamId=to;p.contract=years;p.wage=wage;p.winBonus=bonus;delete p.pre;delete p.release
+        addNews(p.name+' ön anlaşmayla katıldı.',p.name+' joined on a pre-contract.','transfer')
+        return
+      }
       if (p.contract <= 0 && p.teamId) {
         if (p.teamId === S.userTeamId) report.departures.push({ pid: p.id, name: p.name, ovr: p.ovr });
-        p.teamId = null;p.winBonus=0;
+        p.teamId = null;p.winBonus=0;delete p.release;delete p.share;
         p.wage = Math.round(wageFor(p.ovr, p.age) * 0.9 / 100) * 100;
       }
     });
@@ -7856,6 +7911,9 @@ const Game = (function () {
     report.sponsor = sponsor;
     S.board.confidence = U.clamp(S.board.confidence + (objectiveMet ? 15 : -12), 0, 100);
     report.newConf = S.board.confidence;
+    if(S.mode==='manager'&&report.newConf<25&&!objectiveMet){
+      S.jobs=DB.teams.filter(t=>t.id!==S.userTeamId&&teamStrength(t.id)<=teamStrength(S.userTeamId)+3).sort((a,b)=>U.hash(a.id+S.season)-U.hash(b.id+S.season)).slice(0,3).map(t=>t.id)
+    }
 
     if (S.mode === 'player') {
       report.myPerf = myPerf();
@@ -7899,7 +7957,19 @@ const Game = (function () {
     }
   }
 
-  function startNextSeason() {
+  function startNextSeason(job) {
+    if(S.jobs?.length){
+      if(!S.jobs.includes(job))return false
+      const prior=S.userTeamId
+      ;(S.clubBooks??={})[prior]={campus:S.campus,budget:S.budget,dues:S.dues,academy:S.academy,ledger:S.ledger,records:S.records}
+      for(const id of Object.values(S.staff||{}))S.released[id]=true
+      S.userTeamId=job;S.board=boardObjective(job)
+      Object.assign(S,{campus:{},budget:2000000,dues:[],academy:[],ledger:[],records:undefined,tactics:null,partner:null,contracts:{},staff:{},talks:[],promises:[],posts:[],jobs:[],links:{},sidePlans:null,press:false},S.clubBooks[job]||{})
+      for(const j of Office.staff.filter(j=>j.team===job&&!S.released[j.id]&&!S.staffAway?.[j.id])){
+        S.staff[j.job]=j.id;S.contracts[j.id]={wage:j.wage,end:S.season+2}
+      }
+      ensureTeamSize(job)
+    }
     S.season++;Office.expire(S);
     for(const p of S.academy||[])p.age++;
     startSeason();
@@ -7912,20 +7982,22 @@ const Game = (function () {
     return roster.length > 1 && roster[0].id === p.id && p.ovr >= 82;
   }
 
-  function makeOffer(pid, fee, wage, years, bonus=0,financed=false) {
+  function makeOffer(pid, fee, wage, years, bonus=0,financed=false,swap='') {
     const p = pmap[pid];
     if (!p) return { ok: false, msg: L('Oyuncu bulunamadı.', 'Player not found.') };
     if (p.teamId === S.userTeamId) return { ok: false, msg: L('Bu oyuncu zaten takımında.', 'This player is already on your team.') };
     const roster = S.players.filter(function (x) { return x.teamId === S.userTeamId; });
+    const exchange=swap?pmap[swap]:null;
+    if(p.pre||swap&&(!p.teamId||exchange?.teamId!==S.userTeamId||exchange.loanOwner))return {ok:false,msg:'Oyuncu artık uygun değil.'};
     if(p.retired)return {ok:false,msg:'Oyuncu emekli.'};
     if(p.loanOwner)return {ok:false,msg:'Kiralık oyuncu için teklif yapılamaz.'};
-    if (roster.length+Desk.reserved(S) >= MAX_ROSTER) return { ok: false, msg: L('Kadro dolu (en fazla 8 oyuncu).', 'Roster is full (max 8 players).') };
+    if (!exchange&&roster.length+Desk.reserved(S) >= MAX_ROSTER) return { ok: false, msg: L('Kadro dolu (en fazla 8 oyuncu).', 'Roster is full (max 8 players).') };
     const expWage = Math.round(wageFor(p.ovr, p.age) * (p.teamId ? 1.05 : 1.0) / 100) * 100;
     years = years || 2;
     if(![fee,wage,bonus,years].every(Number.isSafeInteger)||fee<0||wage<1000||bonus<0||bonus>5000||years<1||years>3)return {ok:false,msg:L('Geçersiz teklif','Invalid offer')};
     let feeOk = true, wageOk = true, needFee = 0;
     if (p.teamId) {
-      needFee = Review.fee(p);
+      needFee = Math.max(0,Review.fee(p)-(exchange?Math.floor(valueFor(exchange)*.8):0));
       feeOk = fee >= needFee;
     }
     wageOk = wage + Math.round(bonus*.6) >= Math.round(expWage * 0.92 / 100) * 100;
@@ -7942,6 +8014,11 @@ const Game = (function () {
       if(financed)(S.dues??=[]).push({name:p.name,left:6,balance:Math.ceil((fee-upfront)*1.06)})
     }
     const oldTeam = p.teamId;
+    if(exchange){
+      Season.transfer(S,exchange,oldTeam,0,'Takas')
+      exchange.teamId=oldTeam;exchange.contract=2;exchange.winBonus=0;delete exchange.release
+      for(const o of S.inbox)if(o.pid===swap&&o.status==='pending')o.status='expired'
+    }
     Season.transfer(S,p,S.userTeamId,oldTeam?fee:0,'İmza');delete p.release;
     p.winBonus=bonus; p.teamId = S.userTeamId; p.wage = wage; p.contract = years; p.morale = 80; p.form = 65; p.xp = p.xp || 0; p.energy = 85;
     if(oldTeam)ensureTeamSize(oldTeam);
@@ -8142,7 +8219,7 @@ const Game = (function () {
 ﻿document.addEventListener('error',e=>{
   if(e.target.dataset?.mapFallback){
     const fallback=e.target.dataset.mapFallback;
-    delete e.target.dataset.mapFallback;e.target.src=fallback
+    delete e.target.dataset.mapFallback;loadArt(e.target,fallback)
   }
 },true);
 const Atlas = (() => {
@@ -8150,7 +8227,7 @@ const Atlas = (() => {
     const m=MAPS[name], {ox,oy,cs}=m.img;
     const marker=(x,y,label,cls)=>`<span class="pin ${cls}" style="left:${100*(ox+cs*x)/1024}%;top:${100*(oy+cs*y)/1024}%">${label}</span>`;
     const spawn=(s,label,cls)=>marker(s.cells[0][0]+.5,s.cells[0][1]+.5,label,cls);
-    return `<div class="floor"><img src="${m.schematic?schematicImage(m):'assets/minimaps/'+name.toLowerCase()+'.png'}" data-map-fallback="assets/custom-maps/${name.toLowerCase()}.png" alt="${name}">
+    return `<div class="floor"><img data-art="${m.schematic?schematicImage(m):'assets/minimaps/'+name.toLowerCase()+'.png'}" data-map-fallback="assets/custom-maps/${name.toLowerCase()}.png" alt="${name}">
       ${spawn(m.spawnA,'ATK','atk')}${spawn(m.spawnD,'DEF','def')}
       ${name==='Bind'?'':marker(m.mid.x+.5,m.mid.y+.5,'MID','mid')}
       ${m.siteIds.map(id=>marker(m.sites[id].cx+.5,m.sites[id].cy+.5,id,'site')).join('')}</div>
@@ -8191,7 +8268,7 @@ const Atlas = (() => {
     return `<div class="page home">
       <header class="topbar"><div class="brand"><b class="mark"></b>VALORANT <span>CAREER</span></div>${Season.home()}${language}</header>
       ${Exhibition.slots()}<section class="stage">
-        <img id="panorama" alt="" src="${Art.mapArt(map)}">
+        <img id="panorama" alt="" data-art="${Art.mapArt(map)}">
         <div class="pitch">
           <div class="eyebrow">VCT &nbsp; / &nbsp; ${c?.season??Game.START_YEAR}</div>
           <h1>${L('SAHNE','THE STAGE')}<br><em>${L('SENİN.','IS YOURS.')}</em></h1>
@@ -8354,7 +8431,7 @@ const UI = (function () {
         '<div class="next-teams">' + crest(u, true) + '<span class="vs">VS</span>' + crest(opp, true) + '</div>' +
         '<div class="next-names">' + u.name + ' <span class="muted">vs</span> ' + opp.name + '</div>' +
         '<div class="muted small center-text">' + L('Seçili beş ortalaması', 'Starting five average') + ': ' + avg(myLine) + ' vs ' + avg(oppLine) + '</div>' +
-        '<div class="btn-row center"><button class="btn primary big" data-act="openMatch">' + L('Maç Günü', 'Match Day') + '</button></div></div>';
+        (c.mode==='manager'?'<div class="btn-row center"><button class="btn small" data-act="season" data-id="analyst">Rakip analizi</button><button class="btn small" data-act="season" data-id="presser">Basın toplantısı</button></div>':'')+'<div class="btn-row center"><button class="btn primary big" data-act="openMatch">' + L('Maç Günü', 'Match Day') + '</button></div></div>';
     }
     return '<div class="card next-card"><div class="kicker">' + L('Bu hafta maçın yok', 'No match this week') + '</div>' +
       '<p class="muted small">' + L('Bay geçiyorsun ya da takımın bu turda yarışmıyor. Haftayı ilerletince diğer maçlar simüle edilir.', 'You have a bye or your team is not in this round. Advancing simulates the other matches.') + '</p>' +
@@ -8397,6 +8474,7 @@ const UI = (function () {
       return '<span class="chip">' + U.esc(y.name) + ' · ' + roleName(y.role) + ' · ' + y.age + ' ' + L('yaş', 'yo') + ' · ' + y.ovr + '/' + y.pot + '</span>';
     }).join('') + '</div>';
     h += awardsBlock(r.awards);
+    if(STATE.career.jobs?.length)return h+'<h3>Yönetim sözleşmeni sonlandırdı</h3><p>Yeni sezonda çalışacağın kulübü seç.</p>'+STATE.career.jobs.map(id=>'<button class="btn" data-act="nextSeason" data-id="'+U.esc(id)+'">'+U.esc(Game.team(id).name)+'</button>').join(' ')+'</div>'
     h += '<div class="btn-row center"><button class="btn primary big" data-act="nextSeason">' + L('Yeni Sezona Başla', 'Start Next Season') + '</button></div></div>';
     return h;
   }
@@ -8482,7 +8560,7 @@ const UI = (function () {
       '<div class="hub-layout"><aside class="sidebar"><div class="rail-brand">VCT <b>CAREER</b></div><nav class="sidenav">' + tabs.map(function (x) {
         const replies=(c.talks||[]).filter(Review.ready).length;
         const badge = x[0]==='transfers'&&replies ? '<span class="badge">'+replies+'</span>' : (pending && (x[0] === 'news' || x[0] === 'p_overview' || x[0] === 'p_career')) ? '<span class="badge">' + pending + '</span>' : '';
-        return '<button class="nav-btn' + (tab === x[0] ? ' on' : '') + '" data-act="tab" data-t="' + x[0] + '"><span><img class="rail-icon" alt="" src="assets/navigation/' + (x[0]==='office'?'p_career':x[0]) + '.svg">' + x[1] + '</span>' + badge + '</button>';
+        return '<button class="nav-btn' + (tab === x[0] ? ' on' : '') + '" data-act="tab" data-t="' + x[0] + '"><span><img class="rail-icon" alt="" data-art="assets/navigation/' + (x[0]==='office'?'p_career':x[0]) + '.svg">' + x[1] + '</span>' + badge + '</button>';
       }).join('') + '</nav><div class="side-foot"><div class="muted small">VCT ' + c.season + ' · Yuva '+Game.slot()+'</div><div class="side-phase">' + Game.phaseLabel(c.phase) + '</div></div></aside>' +
       '<main class="hub-body">' + content + '</main></div></div>';
   }
@@ -9245,13 +9323,13 @@ const DetailedMap=(()=>{
     const p = Game.pl(pid); if (!p || typeof Art === 'undefined' || !UI.agentFor) return null;
     const ag = STATE.match?.live?.gear?.[pid]?.agent || UI.agentFor(p); const src = ag ? Art.agentIcon(ag) : null; if (!src) return null;
     let im = iconCache[src];
-    if (!im) { im = new Image(); im.src = src; iconCache[src] = im; }
+    if (!im) { im = new Image(); loadArt(im,src); iconCache[src] = im; }
     return (im.complete && im.naturalWidth) ? im : null;
   }
   function avTag(pid, cls) {
     const p = Game.pl(pid); if (!p || typeof Art === 'undefined' || !UI.agentFor) return '';
     const ag = STATE.match?.live?.gear?.[pid]?.agent || UI.agentFor(p); const src = ag ? Art.agentIcon(ag) : null;
-    return src ? '<img class="fl-av ' + (cls || '') + '" src="' + src + '" alt="">' : '';
+    return src ? '<img class="fl-av ' + (cls || '') + '" data-art="' + src + '" alt="">' : '';
   }
 
   function cssCol(c, fb) {
@@ -9281,8 +9359,8 @@ const DetailedMap=(()=>{
     const file=String(mapName).toLowerCase()+'.png';
     if(MAPS[mapName]?.schematic){rec.im.src=schematicImage(MAPS[mapName]);return mmImg[mapName]=rec}
     rec.custom=true;
-    rec.im.onerror=()=>{rec.custom=false;rec.im.onerror=null;rec.im.src=asset('assets/minimaps/'+file)};
-    rec.im.src=asset('assets/custom-maps/'+file);
+    rec.im.onerror=()=>{rec.custom=false;rec.im.onerror=null;loadArt(rec.im,'assets/minimaps/'+file)};
+    loadArt(rec.im,'assets/custom-maps/'+file);
     mmImg[mapName] = rec;
     return rec;
   }
@@ -9472,7 +9550,7 @@ const DetailedMap=(()=>{
             const st=liveState();if(st)drawFrame(st)
           }
         };
-        pic.src=asset('assets/minimaps/'+mapName.toLowerCase()+'.png')
+        loadArt(pic,'assets/minimaps/'+mapName.toLowerCase()+'.png')
       }
       if(pic.naturalWidth){
         const {ox,oy,cs}=map.img;
@@ -10050,7 +10128,7 @@ const DetailedMap=(()=>{
 
     /* ajanlar */
     if (!fp) return;
-    const R = C * .58, labels=[];
+    const R = C * .44, labels=[];
     const dt=Math.min(.14,Math.max(0,t-(st.drawTime||0)));st.drawTime=t;
     const clock=UI.$('round-clock');
     const left=Math.max(0,Math.ceil(st.spike?SPIKE_TIME-(t-st.spike.t):100-t));
@@ -10565,7 +10643,7 @@ const DetailedMap=(()=>{
   const sponsors=[['Logitech G',95000,0,0],['HyperX',25000,18000,1250],['Red Bull',0,29000,1800],['Razer',110000,9000,2500],['Samsung Odyssey',165000,14000,3900],['Mercedes-Benz',260000,21000,6000]];
   function sponsorBadge(i){
     const name=sponsors[i][0];
-    return '<span class="sponsor-mark brand-'+i+'"><b>'+name+'</b><img class="profile-art" alt="'+name+'" src="assets/sponsors/'+i+'.png" data-remote="'+sponsorLogos[i]+'" referrerpolicy="no-referrer"></span>'
+    return '<span class="sponsor-mark brand-'+i+'"><b>'+name+'</b><img class="profile-art" alt="'+name+'" data-art="assets/sponsors/'+i+'.png" data-remote="'+sponsorLogos[i]+'" referrerpolicy="no-referrer"></span>'
   }
   const colors=['#ed425a','#31d7bf','#f1ae39','#796afe','#d6e6fa'];
   const key=(a,b)=>[a.id,b.id].sort().join('|');
@@ -10611,6 +10689,16 @@ const DetailedMap=(()=>{
     const player=Game.pl(s.mvp);
     (c.posts??=[]).unshift({won,mvp:player?.name||'',year:c.season,score:(s.teamA===c.userTeamId?s.score:s.score.slice().reverse()).join('–'),tag:Game.team(c.userTeamId).tag,serial:c.week});
     c.posts.length=Math.min(16,c.posts.length);
+    const leader=Game.pl(c.tactics?.igl)||line[0]
+    if(leader){
+      const tr='@'+leader.name+' · '+(won?'Takımın iletişimi bugün çok iyiydi. Desteğiniz için teşekkürler!':'Son haritayı tekrar inceleyeceğiz. Daha iyi döneceğiz.')
+      c.news.unshift({tr,en:tr,week:c.week,phase:c.phase,season:c.season,type:'info'})
+      const low=line.slice().sort((a,b)=>a.form-b.form)[0]
+      if(!won&&low.form<60){
+        const comment='Tribün · '+low.name+' son haftalarda zorlanıyor. Rotasyon zamanı mı?'
+        c.news.unshift({tr:comment,en:comment,week:c.week,phase:c.phase,season:c.season,type:'info'})
+      }
+    }
   }
   function week(c){
     for(const p of c.academy||[]){
@@ -10664,7 +10752,9 @@ const DetailedMap=(()=>{
     else if(k==='stripe')c.stripe=!c.stripe;
     else if(k==='camp'){
       if(c.budget<12000)return UI.toast('Kamp için 12.000 $ gerekiyor.',false);if(chemistry(c,Game.lineupFor(c.userTeamId))>=100)return UI.toast('Uyum zaten 100.',false);
-      Office.post(c,-12000,'Takım kampı');c.camp=c.season+'-'+c.week;c.links??={};
+      const city=['İstanbul','Berlin','Seul'][i]||'İstanbul',fee=[12000,22000,32000][i]||12000;
+      if(c.budget<fee)return fail();
+      Office.post(c,-fee,'Takım kampı · '+city);if(i===1)for(const p of roster)p.form=Math.min(100,p.form+3);if(i===2)for(const p of roster)p.xp=(p.xp||0)+8;c.camp=c.season+'-'+c.week;c.links??={};
       roster.forEach((a,j)=>roster.slice(j+1).forEach(b=>c.links[key(a,b)]=Math.min(100,bond(c,a,b)+6)));
     }
     Office.refresh();
@@ -10691,7 +10781,7 @@ const DetailedMap=(()=>{
       <section class="card"><div class="eyebrow">${L('TAKIM UYUMU','CHEMISTRY')} · ${chemistry(c,Game.lineupFor(c.userTeamId))}/100</div>
       <h2>${L('Oyuncu profilleri','Player profiles')}</h2>
       ${roster.map(p=>`<div class="club-row">${UI.avatarFor(p)}${button('profile',p.id,U.esc(p.name))} ${UI.roleTag(p.role)} ${UI.ovrBadge(p.ovr)}</div>`).join('')}
-      ${manager?button('camp',0,L('Takım kampı · +6 uyum · 12.000 $','Team camp · +6 bonds · $12,000')):''}</section>
+      ${manager?'<h4>Bootcamp · +6 uyum</h4><div class="btn-row">'+button('camp',0,'İstanbul · $12K')+button('camp',1,'Berlin · +3 form · $22K')+button('camp',2,'Seul · +8 XP · $32K')+'</div>':''}</section>
       ${manager?`<section class="card"><h3>${L('Forma ve sponsor','Kit & sponsor')}</h3>${kit(c)}
       <div class="coach">${colors.map((color,i)=>button('kit',i,`<span style="color:${color}">●</span>`)).join('')}${button('stripe',0,L('Çizgiler','Stripes'))}</div>
       <p>${L('Sezonluk anlaşma · peşin + seri galibiyeti başına','Season deal · upfront + per series won')}</p>
@@ -10786,17 +10876,30 @@ const Review=(()=>{
       (Game.isKeyPlayer(p)?L('Kilit oyuncu +%35','Key player +35%'):L('Standart talep −%10','Standard ask −10%'))+
       L(' · En yakın 5.000 $’a yuvarlanır.',' · Rounded to $5,000.');
   }
-  function send(pid,fee,wage,years,bonus){
+  const rep=p=>['Meridian','Orbit','Northstar'][U.hash(p.id)%3]
+  function send(pid,fee,wage,years,bonus,swap='',pre=false){
     const c=STATE.career,p=Game.pl(pid);
-    if(p?.teamId&&!Season.windowOpen(c))return {ok:false,msg:'Transfer dönemi kapalı. Serbest oyuncularla görüşebilirsin.'};
+    if(!p||p.pre||p.loanOwner)return {ok:false,msg:'Oyuncu için görüşme yapılamıyor.'}
+    if(p.teamId&&!pre&&!Season.windowOpen(c))return {ok:false,msg:'Transfer dönemi kapalı. Serbest oyuncularla görüşebilirsin.'};
     if(!p||p.teamId===c.userTeamId||![fee,wage,years,bonus].every(Number.isSafeInteger)||fee<0||wage<1000||years<1||years>3||bonus<0||bonus>5000)
       return {ok:false,msg:L('Teklif tutarlarını kontrol et.','Check the offer amounts.')};
-    if(Math.ceil(fee*.55)>c.budget&&fee>0)return {ok:false,msg:L('Bütçe yetersiz.','Insufficient funds.')};
+    if(pre){
+      if(swap||!p.teamId||p.contract!==1||p.age>=33||c.phase==='offseason'||p.teamId===c.userTeamId)return {ok:false,msg:'Ön anlaşma yapılamıyor.'}
+      if(c.players.filter(a=>a.teamId===c.userTeamId).length+Desk.reserved(c)>=8)return {ok:false,msg:'Kadron dolu.'}
+      const need=Math.ceil(Game.wageFor(p.ovr,p.age)*(1+Season.trait(p,'loyalty')*.002)/100)*100
+      if(wage<need||wage*2>c.budget)return {ok:false,msg:'Beklenen aylık ücret '+U.money(need)+' · İmza primi iki maaş.'}
+      Office.post(c,-wage*2,'Ön anlaşma · '+p.name)
+      p.pre={to:c.userTeamId,wage,years,bonus}
+      c.talks=(c.talks||[]).filter(t=>t.pid!==pid)
+      Game.save();return {ok:true,msg:'Sezon sonunda kadroya katılacak.'}
+    }
+    if(swap&&Game.pl(swap)?.teamId!==c.userTeamId)return {ok:false,msg:'Takas oyuncusu uygun değil.'}
+    if(Math.ceil((fee-(swap?Game.valueFor(Game.pl(swap))*.8:0))*.55)>c.budget&&fee>0)return {ok:false,msg:L('Bütçe yetersiz.','Insufficient funds.')};
     const talks=c.talks??=[];
     const prior=talks.find(x=>x.pid===pid);
     if(prior&&!ready(prior))return {ok:false,msg:L('Yanıt bekleniyor.','Awaiting a reply.')};
     c.talks=talks.filter(x=>x.pid!==pid);
-    c.talks.push({pid,from:p.teamId,fee,wage,years,bonus,week:c.week,year:c.season});
+    c.talks.push({pid,swap,from:p.teamId,fee,wage,years,bonus,week:c.week,year:c.season});
     Game.save();
     return {ok:true,msg:L('Teklif gönderildi. Yanıtı Transferler sekmesinden takip et.','Offer sent. Track it under Transfers.')};
   }
@@ -10805,9 +10908,10 @@ const Review=(()=>{
     return c.season!==d.year||c.week>d.week||c.phase==='offseason';
   }
   function terms(d,p){
+    const credit=d.swap&&Game.pl(d.swap)?.teamId===STATE.career.userTeamId?Math.floor(Game.valueFor(Game.pl(d.swap))*.8):0
     const ask=fee(p),expected=Math.round(Game.wageFor(p.ovr,p.age)*(p.teamId?1.05:1)/100)*100;
     const salary=d.wage+Math.round(d.bonus*.6)<Math.round(expected*.92/100)*100;
-    return {fee:Math.max(ask,d.fee),wage:salary?expected:d.wage,why:[
+    return {fee:Math.max(0,Math.max(ask,d.fee)-credit),wage:salary?expected:d.wage,why:[
       ask>d.fee?L('Kulübün bonservis talebi daha yüksek.','The club wants a higher fee.'):'',
       salary?L('Oyuncu maaş ve prim toplamını düşük buldu.','The player wants better pay.'):''
     ].filter(Boolean).join(' ')};
@@ -10819,7 +10923,7 @@ const Review=(()=>{
       const status=!valid?L('Oyuncu artık uygun değil','Unavailable'):!done?L('Yanıt gelecek hafta','Reply next week'):t.why?L('Karşı teklif','Counteroffer'):L('Anlaşmaya hazır','Ready to sign');
       return `<div class="card negotiation"><b>${U.esc(p?.name||d.pid)} · ${status}</b>
         <p>${L('Teklifin','Your bid')} · ${U.money(d.fee)} + ${U.money(d.wage)}/${L('ay','mo')} · ${Number(d.years)} ${L('yıl','yr')} · ${L('Prim','Bonus')} ${U.money(d.bonus)}</p>
-        ${valid&&done?`<p>${t.why}</p>${t.fee?`<label><input id="finance-${i}" type="checkbox"> %55 peşin, kalan tutar %6 farkla 6 hafta</label>`:""}<button class="btn primary small" data-act="signDeal" data-i="${i}">${L('İmzala','Sign')} · ${U.money(t.fee)} + ${U.money(t.wage)}/${L('ay','mo')}</button>
+        ${valid&&done?`<p>${t.why} ${d.swap?'Takas · '+U.esc(Game.pl(d.swap)?.name||'Geçersiz'):''}</p>${t.fee?`<label><input id="finance-${i}" type="checkbox"> %55 peşin, kalan tutar %6 farkla 6 hafta</label>`:""}<button class="btn primary small" data-act="signDeal" data-i="${i}">${L('İmzala','Sign')} · ${U.money(t.fee)} + ${U.money(t.wage)}/${L('ay','mo')}</button>
         <button class="btn small" data-act="openOffer" data-pid="${U.esc(p.id)}">${L('Teklifi değiştir','Revise')}</button>`:''}
         <button class="btn small" data-act="dropDeal" data-i="${i}">${L('Geri çek','Withdraw')}</button></div>`;
     }).join('');
@@ -10828,7 +10932,7 @@ const Review=(()=>{
     const c=STATE.career,d=c.talks?.[i];if(!d)return;
     if(sign){
       const p=Game.pl(d.pid);if(!ready(d)||!p||p.teamId!==d.from)return;
-      const t=terms(d,p),out=Game.makeOffer(d.pid,t.fee,t.wage,d.years,d.bonus,!!UI.$("finance-"+i)?.checked);
+      const t=terms(d,p),out=Game.makeOffer(d.pid,t.fee,t.wage,d.years,d.bonus,!!UI.$("finance-"+i)?.checked,d.swap);
       UI.toast(out.msg,out.ok);if(!out.ok)return;
     }
     c.talks.splice(i,1);Game.save();UI.render();
@@ -10862,7 +10966,7 @@ const Review=(()=>{
     btn.textContent=side.classList.contains('expanded')?L('Küçült','Collapse'):L('Günlük','Log');
     UI.$('lv-feed').scrollTop=UI.$('lv-feed').scrollHeight;
   }
-  return {energy,note,fee,reason,send,talks,ready,resolve,snapshot,report,vetoLabel,log};
+  return {rep,energy,note,fee,reason,send,talks,ready,resolve,snapshot,report,vetoLabel,log};
 })();
 
 
@@ -11060,8 +11164,11 @@ const Office=(()=>{
    const c=C(),exp=roster().filter(p=>p.contract<=1);
    return strength()+ (exp.length?'<p class="warning">Sezon sonunda sözleşmesi bitecek · '+exp.map(p=>U.esc(p.name)).join(', ')+'</p>':'')+Exhibition.invites();
  }
- function detail(j){const id=employer(j),team=Game.team(id)||C().leagues.flatMap(l=>l.clubs).find(t=>t.id&&t.id===id);
-   return `<div class="club-row"><b>${j.name}</b> ${team?UI.crest(team)+" "+U.esc(team.name):"Serbest"} · ${j.job==='head'?'Baş koç':'Yardımcı'} · ${j.rating} OVR · ${U.money(j.wage)}/ay
+ function detail(j){
+   const photo=typeof CoachPhotos!=='undefined'&&CoachPhotos['coach'+j.id]
+   const portrait=photo&&photo[0]===j.name?'<img loading="lazy" width="44" height="44" style="border-radius:50%;object-fit:cover;vertical-align:middle" referrerpolicy="no-referrer" alt="" onerror="this.remove()" data-art="'+photo[1]+'"> ':''
+   const id=employer(j),team=Game.team(id)||C().leagues.flatMap(l=>l.clubs).find(t=>t.id&&t.id===id);
+   return `<div class="club-row">${portrait}<b>${j.name}</b> ${team?UI.crest(team)+" "+U.esc(team.name):"Serbest"} · ${j.job==='head'?'Baş koç':'Yardımcı'} · ${j.rating} OVR · ${U.money(j.wage)}/ay
    ${C().staff?.[j.job]===j.id?'İmzalı · '+U.money(C().contracts?.[j.id]?.wage||j.wage)+' / ay · '+(C().contracts?.[j.id]?.end||C().season)+' sonu '+btn('fire','Ayrıl',j.id):btn('terms','Görüş · '+U.money(j.fee),j.id)}</div>`
  }
  function compare(){
@@ -11310,7 +11417,7 @@ const Season=(()=>{
      const clubs=c.teams.filter(t=>t.id!==c.userTeamId&&!t.id.startsWith('open'))
      const free=c.players.filter(p=>!p.teamId&&!p.retired&&!p.loanOwner&&p.id!==c.playerId)
      const to=U.choice(clubs.filter(t=>c.players.filter(p=>p.teamId===t.id).length<8),r)
-     const available=c.players.filter(p=>p.teamId!==to?.id&&clubs.some(t=>t.id===p.teamId)&&!p.loanOwner&&c.players.filter(q=>q.teamId===p.teamId).length>5)
+     const available=c.players.filter(p=>p.teamId!==to?.id&&clubs.some(t=>t.id===p.teamId)&&!p.loanOwner&&!p.pre&&c.players.filter(q=>q.teamId===p.teamId).length>5)
      const p=U.choice(available.length?available:free,r)
      if(p&&to){
        const old=Game.team(p.teamId)?.name||'Serbest'
@@ -11352,7 +11459,25 @@ const Season=(()=>{
    if(id.startsWith('pic-')||id.startsWith('clear-'))return Portrait.choose(id.slice(id.indexOf('-')+1),id.startsWith('clear'))
    if(c.mode!=='manager')return
    const team=Game.team(c.userTeamId)
-   if(id==='day'){
+   if(id==='analyst'||id==='presser'||id==='calm'||id==='bold'){
+      const m=Game.getUserMatch()
+      if(!m)return
+      const opp=Game.team(m.a===team.id?m.b:m.a)
+      if(id==='analyst'){
+        const games=(opp.results||[]).slice(0,3+lv(c,2)),maps={}
+        for(const g of games)for(const [name,won] of g.maps){const n=maps[name]??={w:0,t:0};n.t++;n.w+=Number(won)}
+        const order=Object.keys(maps).filter(k=>Arena.poolMaps().includes(k)).sort((a,b)=>maps[b].w/maps[b].t-maps[a].w/maps[a].t)
+        return modal(esc(opp.name)+' · Rakip analizi',games.length?games.map(g=>'<p>'+(g.won?'G':'M')+' · '+esc(g.vs)+' · '+esc(g.score)+'</p>').join('')+order.map(k=>'<p>'+esc(k)+' · '+maps[k].w+'/'+maps[k].t+'</p>').join('')+(order.length>1?'<b>Yasakla · '+esc(order[0])+' / Seç · '+esc(order.at(-1))+'</b>':''):'Henüz maç verisi yok.')
+      }
+      if(c.presStamp===stamp(c))return UI.toast('Bu tur açıklama yaptın.',false)
+      if(id==='presser')return modal('Maç öncesi','<p>'+esc(opp.name)+' karşısında hedefiniz nedir?</p>'+btn('calm','Her turu ayrı oynayacağız · +2 moral')+btn('bold','Kazanmaya geldik · +100 takipçi'))
+      c.presStamp=stamp(c)
+      if(id==='bold')(c.records??={fans:1000,wins:0,streak:0,best:0,kills:0}).fans+=100
+      else for(const p of Game.lineupFor(team.id))p.morale=Math.min(100,p.morale+2)
+      post(c,team.tag+' · '+(id==='bold'?'Kazanmaya geldik!':'Her turu ayrı oynayacağız.'))
+      return Office.refresh()
+    }
+    if(id==='day'){
       if(c.phase==='offseason')return UI.toast('Yeni sezonu başlat.',false)
       if((c.day||0)>=timeSlot(c).days){
         if(Game.getUserMatch())return UI.toast('Sıradaki maçı oyna.',false)
@@ -11469,8 +11594,9 @@ const Film=(()=>{
      const sites=[...new Set(rows.map(r=>r.site))]
      const weapons={},agents={}
      const table=rows[0].atkPids.concat(rows[0].defPids).map(id=>{
-       let kast=0,fk=0,fd=0,trades=0,deaths=0,frags=0,hs=0,dmg=0
+       let attempts=0,clutches=0,kast=0,fk=0,fd=0,trades=0,deaths=0,frags=0,hs=0,dmg=0
        for(const r of rows){
+         if(r.stats?.find(s=>s.pid===id)?.attempt)attempts++;if(r.cl?.pid===id)clutches++
          const k=r.events.filter(e=>e.e==='kill'),d=k.find(e=>e.v===id),a=k.filter(e=>e.k===id)
          if(k[0]?.k===id)fk++;if(k[0]?.v===id)fd++
          const trade=d&&k.some(e=>e.v===d.k&&e.t>=d.t&&e.t-d.t<=5)
@@ -11482,11 +11608,16 @@ const Film=(()=>{
            weapons[w]=(weapons[w]||0)+1;agents[agent]=(agents[agent]||0)+1
          }
        }
-       return '<tr><td>'+U.esc(Game.pl(id)?.name||id)+'</td><td>'+frags+'/'+deaths+'</td><td>'+Math.round(dmg/rows.length)+'</td><td>'+Math.round(kast*100/rows.length)+'%</td><td>'+fk+'/'+fd+'</td><td>'+(deaths?Math.round(trades*100/deaths)+'%':'—')+'</td><td>'+(frags?Math.round(hs*100/frags)+'%':'—')+'</td></tr>'
+       return '<tr><td>'+U.esc(Game.pl(id)?.name||id)+'</td><td>'+frags+'/'+deaths+'</td><td>'+Math.round(dmg/rows.length)+'</td><td>'+Math.round(kast*100/rows.length)+'%</td><td>'+fk+'/'+fd+'</td><td>'+(deaths?Math.round(trades*100/deaths)+'%':'—')+'</td><td>'+(frags?Math.round(hs*100/frags)+'%':'—')+'</td><td>'+(attempts?Math.round(clutches*100/attempts)+'%':'—')+'</td></tr>'
      }).join('')
      const money=rows.map(r=>Object.entries(r.gear).reduce((s,[id,b])=>s+((r.atkKey===team?r.atkPids:r.defPids).includes(id)?b.cash:0),0))
+     const chance=rows.map(r=>{
+       const value=ids=>ids.reduce((n,id)=>n+(Game.pl(id)?.ovr||75)+({Operator:6,Vandal:5,Spectre:2,Ghost:1}[r.gear[id].gun]||0)+r.gear[id].armor/20,0)
+       const sign=r.atkKey===team?1:-1
+       return Math.round(100/(1+Math.exp(-sign*(value(r.atkPids)-value(r.defPids))/35)))
+     })
      const summary=obj=>Object.entries(obj).map(([k,v])=>U.esc(k)+' '+v).join(' · ')
-     $('report').innerHTML='<p>Hücum '+pct(rows.filter(r=>r.atkKey===team))+' · Savunma '+pct(rows.filter(r=>r.defKey===team))+' · '+sites.map(s=>s+' '+pct(rows.filter(r=>r.site===s))).join(' · ')+'</p><small>Alım sonrası takım kredisi</small><div class="trend">'+money.map((v,i)=>'<i title="Tur '+(i+1)+' · '+v+'" style="height:'+Math.max(2,v*100/Math.max(1,...money))+'%"></i>').join('')+'</div><p>Skorlar · '+(focus?U.esc(Game.pl(focus)?.name||''):'Tümü')+'<br>'+summary(weapons)+'<br>'+summary(agents)+'</p><div style="overflow:auto"><table><tr><th>Oyuncu</th><th>K/D</th><th>ADR</th><th>KAST</th><th>FK/FD</th><th>Takas</th><th>HS / K</th></tr>'+table+'</table></div>'
+     $('report').innerHTML='<p>Hücum '+pct(rows.filter(r=>r.atkKey===team))+' · Savunma '+pct(rows.filter(r=>r.defKey===team))+' · '+sites.map(s=>s+' '+pct(rows.filter(r=>r.site===s))).join(' · ')+'</p><small>Tur öncesi tahmin · OVR ve ekipman</small><div class="trend">'+chance.map((v,i)=>'<i title="Tur '+(i+1)+' · %'+v+'" style="height:'+v+'%;background:'+(rows[i].w===team?'#4edbc1':'#e96b79')+'"></i>').join('')+'</div><small>Alım sonrası takım kredisi</small><div class="trend">'+money.map((v,i)=>'<i title="Tur '+(i+1)+' · '+v+'" style="height:'+Math.max(2,v*100/Math.max(1,...money))+'%"></i>').join('')+'</div><p>Skorlar · '+(focus?U.esc(Game.pl(focus)?.name||''):'Tümü')+'<br>'+summary(weapons)+'<br>'+summary(agents)+'</p><div style="overflow:auto"><table><tr><th>Oyuncu</th><th>K/D</th><th>ADR</th><th>KAST</th><th>FK/FD</th><th>Takas</th><th>HS / K</th><th>Clutch</th></tr>'+table+'</table></div>'
    }
    function draw(){
      const t=+bar.value,f=rd.frames.find(x=>x[0]>=t)||rd.frames.at(-1)
@@ -12062,6 +12193,7 @@ Object.assign(MEDIA,{
   "https://www.vlr.gg/player/41719"
  ]
 });
+const CoachPhotos={"coach4":["JoshRT","https://owcdn.net/img/65e46376a2867.png","https://www.vlr.gg/player/52/josh-lee"],"coach9":["d00mbr0s","https://owcdn.net/img/642eabe168fd7.png","https://www.vlr.gg/player/452/d00mbr0s"],"coach10":["bonkar","https://owcdn.net/img/69740665ea1d3.png","https://www.vlr.gg/player/7/bonkar"],"coach12":["Ewok","https://owcdn.net/img/6821f785e3ef1.png","https://www.vlr.gg/player/8347/"],"coach17":["neilzinho","https://owcdn.net/img/69778b4dbd0a9.png","https://www.vlr.gg/player/2039/neilzinho"],"coach19":["kaplan","https://owcdn.net/img/6974148adac17.png","https://www.vlr.gg/player/757/"],"coach21":["ANGE1","https://owcdn.net/img/6792500c3f0df.png","https://www.vlr.gg/player/109"],"coach22":["ShadoW","https://owcdn.net/img/6a350dc20c2c1.png","https://www.vlr.gg/player/451/ShadoW"],"coach23":["ZE1SH","https://owcdn.net/img/645c01ead0e8c.png","https://www.vlr.gg/player/302"],"coach27":["glow","https://owcdn.net/img/6360e21128b56.png","https://www.vlr.gg/player/770/glow"],"coach28":["xeta","https://owcdn.net/img/63d222a2ca44c.png","https://www.vlr.gg/player/474/xeta"],"coach31":["LohaN","https://owcdn.net/img/697356f3844e0.png","https://www.vlr.gg/player/2881"],"coach33":["alecks","https://owcdn.net/img/69735f608e3ed.png","https://www.vlr.gg/player/9804/alecks"],"coach34":["Scuttt","https://owcdn.net/img/69d5f8dd1642b.png","https://www.vlr.gg/player/42554/"],"coach37":["XQQ","https://owcdn.net/img/6a3f3b85c1b2d.png","https://www.vlr.gg/player/6717/"],"coach0":["Onur","https://owcdn.net/img/69234b4d36e7b.png","https://www.vlr.gg/player/2455/onur"],"coach6":["Romanilly","https://owcdn.net/img/69e023eeafb62.png","https://www.vlr.gg/player/20833/romanilly"],"coach11":["mitch","https://owcdn.net/img/696eb214bb188.png","https://www.vlr.gg/player/612"],"coach14":["Happy","https://owcdn.net/img/67925038e29d3.png","https://www.vlr.gg/player/255/happy"],"coach29":["solo","https://owcdn.net/img/676ba06a8c461.png","https://www.vlr.gg/player/4562/solo"],"coach1":["Jhein","https://owcdn.net/img/6b153e8c39146.png","https://www.vlr.gg/player/30972/"],"coach2":["ZONYK","https://owcdn.net/img/69e651196eca6.png","https://www.vlr.gg/player/2933/"],"coach3":["Fadeout","https://owcdn.net/img/69e64faea1f3f.png","https://www.vlr.gg/player/29380/fadeout"],"coach5":["shhhack","https://owcdn.net/img/65e46626795d3.png","https://www.vlr.gg/player/6899/shhhack"],"coach7":["Bati","https://owcdn.net/img/69e024e2a1f17.png","https://www.vlr.gg/player/5203/Bati"],"coach8":["Nbs","https://owcdn.net/img/613e111eb7fee.png","https://www.vlr.gg/player/1622/"],"coach16":["Stunner","https://owcdn.net/img/65cc6f253a03d.png","https://www.vlr.gg/player/13109/stunner"],"coach18":["weber","https://owcdn.net/img/69778b9e2607f.png","https://www.vlr.gg/player/2038"],"coach20":["Desmo","https://owcdn.net/img/65785a3a4dac2.png","https://www.vlr.gg/player/195/desmo"],"coach24":["simoz","https://owcdn.net/img/6a51444ac69db.png","https://www.vlr.gg/player/1943/"],"coach30":["HSK","https://owcdn.net/img/676ba072a7070.png","https://www.vlr.gg/player/21792/HSK"],"coach32":["yaotziN.","https://owcdn.net/img/697356e32e892.png","https://www.vlr.gg/player/1474/yaotzin"],"coach35":["slk","https://owcdn.net/img/61fcd0d862877.png","https://www.vlr.gg/player/361/"],"coach38":["JUNiOR","https://owcdn.net/img/65dc4f3967467.png","https://www.vlr.gg/player/1004/junior/?timespan=30d"],"coach42":["Faded","https://owcdn.net/img/6970057e4b36a.png","https://www.vlr.gg/player/41776/faded"],"coach43":["pho","https://owcdn.net/img/67b55580ba673.png","https://www.vlr.gg/player/761"],"coach44":["Sacy","https://owcdn.net/img/6416954a0788d.png","https://www.vlr.gg/player/659/Sacy"],"coach45":["sungmin","https://owcdn.net/img/69d5f8b63528b.png","https://www.vlr.gg/player/35015/"],"coach46":["Fayde","https://owcdn.net/img/677d1e0897701.png","https://www.vlr.gg/player/11216/fayde"],"coach47":["Septem7","https://owcdn.net/img/6783ce936c71c.png","https://www.vlr.gg/player/3031/"],"coach49":["Crws","https://owcdn.net/img/6944049622e2a.png","https://www.vlr.gg/player/3977/crws"],"coach50":["THEELOVEFAMILY","https://owcdn.net/img/6944049f4b8dd.png","https://www.vlr.gg/player/2388/theelovefamily"],"coach52":["Aimix","https://owcdn.net/img/67eded0a1cf31.png","https://www.vlr.gg/player/13058/aimix"],"coach53":["Itopata","https://owcdn.net/img/6a350db31d8bb.png","https://www.vlr.gg/player/333/"],"coach55":["SilKanoN","https://owcdn.net/img/69d5f8be9b05f.png","https://www.vlr.gg/player/4124/silkanon"],"coach56":["Persia","https://owcdn.net/img/679066f3851eb.png","https://www.vlr.gg/player/4122"],"coach58":["bail","https://owcdn.net/img/677fe01102263.png","https://www.vlr.gg/player/980/bail"],"coach60":["Jexen","https://owcdn.net/img/677fe007f0a1c.png","https://www.vlr.gg/player/39525/jexen"],"coach62":["Autumn","https://owcdn.net/img/65cc6f357d3c0.png","https://www.vlr.gg/player/2504/autumn"],"coach63":["Indigo","https://owcdn.net/img/6757d3c8ef4e1.png","https://www.vlr.gg/player/44793/indigo"],"coach65":["NaThanD","https://owcdn.net/img/6846943684830.png","https://www.vlr.gg/player/3532/NaThanD"],"coach66":["1t","https://owcdn.net/img/67826125c955e.png","https://www.vlr.gg/player/38519/1t"],"coach67":["24K","https://owcdn.net/img/6780f1aa8d75b.png","https://www.vlr.gg/player/44580/"],"coach68":["Anaks","https://owcdn.net/img/6360e30e01936.png","https://www.vlr.gg/player/2331"],"coach69":["AfteR","https://owcdn.net/img/678247f9e0935.png","https://www.vlr.gg/player/8643/"],"coach70":["destroyeR","https://owcdn.net/img/67f0f42e979c1.png","https://www.vlr.gg/player/15249/"],"coach71":["Viva","https://owcdn.net/img/6782527d74487.png","https://www.vlr.gg/player/36415/Viva"],"coach72":["Muggle","https://owcdn.net/img/677fe44baa46b.png","https://www.vlr.gg/player/29401/muggle"],"coach73":["3water","https://owcdn.net/img/6782480148bb8.png","https://www.vlr.gg/player/42154/liu-miao"],"coach74":["hypnotizing","https://owcdn.net/img/6848f52b9a361.png","https://www.vlr.gg/player/48568/xie-haozhi"],"coach75":["sword9","https://owcdn.net/img/6848f52264464.png","https://www.vlr.gg/player/3049"],"coach77":["Century","https://owcdn.net/img/677fe43f2f59c.png","https://www.vlr.gg/player/48859/century"],"coach78":["fistie","https://owcdn.net/img/6379331dc8ee4.png","https://www.vlr.gg/player/10920/"],"coach82":["Viento","https://owcdn.net/img/697981e6c32a4.png","https://www.vlr.gg/player/27333/g-ktu-alp-ebi"],"coach83":["fleecs","https://owcdn.net/img/6b293cc419c19.png","https://www.vlr.gg/player/51143/fleecs"],"coach84":["Larsson","https://owcdn.net/img/67b8e75a241df.png","https://www.vlr.gg/player/20578/larsson"],"coach85":["SKAZZ","https://owcdn.net/img/67b8e79b5f40b.png","https://www.vlr.gg/player/6341/skazz"],"coach87":["afr0nfire","https://owcdn.net/img/69e2267b850ee.png","https://www.vlr.gg/player/4891/afr0nfire"],"coach89":["pedro7","https://owcdn.net/img/6b04d9d05c67d.png","https://www.vlr.gg/player/57344/pedro"],"coach90":["uveyS094","https://owcdn.net/img/6783b0cdaaa77.png","https://www.vlr.gg/player/15109/veys-selimo-lu"],"coach92":["BlackSwan","https://owcdn.net/img/69c9903003a9e.png","https://www.vlr.gg/player/40272/blackswan"],"coach93":["Hershill","https://owcdn.net/img/688f866771895.png","https://www.vlr.gg/player/22839/hershill"],"coach94":["Draken","https://owcdn.net/img/6abd7478ae3de.png","https://www.vlr.gg/player/30379/baran-el-st"],"coach97":["Kny","https://owcdn.net/img/695fd2e8d9e73.png","https://www.vlr.gg/player/6274/kny"],"coach99":["Fields","https://owcdn.net/img/67fe13ad3ec79.png","https://www.vlr.gg/player/7349/Fields"],"coach100":["Johnta","https://owcdn.net/img/6a37f3dfd4cfd.png","https://www.vlr.gg/player/7780/johnta"],"coach101":["Kapio","https://owcdn.net/img/69a8be65a5420.png","https://www.vlr.gg/player/16431/kapio"],"coach102":["Bromas","https://owcdn.net/img/67fb4de7000ee.png","https://www.vlr.gg/player/2723/jose-antonio-ramos-gonzalez"],"coach105":["pakko","https://owcdn.net/img/6977661600b0a.png","https://www.vlr.gg/player/6881/pavle-kostic"],"coach106":["Aska","https://owcdn.net/img/66636bfaf0f79.png","https://www.vlr.gg/player/8663/Aska"],"coach108":["thinkii","https://owcdn.net/img/678093ee7340e.png","https://www.vlr.gg/player/8810/thinkii"],"coach109":["ZaeS","https://owcdn.net/img/69d0e59d08660.png","https://www.vlr.gg/player/29383/zaes"],"coach110":["hvoya","https://owcdn.net/img/6af3c1392c303.png","https://www.vlr.gg/player/1348"],"coach114":["esavgabiN","https://owcdn.net/img/6553768d56221.png","https://www.vlr.gg/player/1476/esavgabin"],"coach118":["F4LD3X","https://owcdn.net/img/6af0f2565f335.png","https://www.vlr.gg/player/70020/f4ld3x"],"coach15":["KEY","https://owcdn.net/img/66b0bd2c2b6b5.png","https://www.vlr.gg/player/15042/key"],"coach25":["Mavera","https://owcdn.net/img/69bea0f6c844f.png","https://www.vlr.gg/player/557/mavera"],"coach26":["Bambino","https://owcdn.net/img/697ab9aca4566.png","https://www.vlr.gg/player/14222/bambino"]}
 
 
 ;/* js/workshop.js */
@@ -12088,7 +12220,7 @@ function Workshop(){
    g.restore()
    say(m.name+' · '+relief.applied.length+' düzenleme')
  }
- function select(){m=MAPS[$('wm').value];changes=Relief.read(m.name);history=[];point=null;img=new Image();img.onload=paint;if(!m.schematic)img.src=asset('assets/minimaps/'+m.name.toLowerCase()+'.png');paint()}
+ function select(){m=MAPS[$('wm').value];changes=Relief.read(m.name);history=[];point=null;img=new Image();img.onload=paint;if(!m.schematic)loadArt(img,'assets/minimaps/'+m.name.toLowerCase()+'.png');paint()}
  $('wm').onchange=select;$('wt').onchange=()=>{point=null;paint()}
  cv.style.touchAction='none'
  let last=''
@@ -12158,7 +12290,7 @@ window.STATE = {
       STATE.arena = Number(d.index);
       document.getElementById('board').innerHTML = Atlas.board(DB.maps[STATE.arena]);
       document.querySelectorAll('.arena').forEach(b=>b.setAttribute('aria-pressed', String(b===el)));
-      document.getElementById('panorama').src = Art.mapArt(DB.maps[STATE.arena]);
+      loadArt(document.getElementById('panorama'),Art.mapArt(DB.maps[STATE.arena]));
       document.getElementById('location').textContent = DB.maps[STATE.arena];
     },
     setLang: function (d) { setLang(d.v); },
@@ -12180,13 +12312,17 @@ window.STATE = {
     },
     takeJob(d){STATE.ms.teamId=d.id;STATE.ms.region=Qualifiers.category(d.id);UI.closeModal();ACTIONS.startManager()},
     found(){
-      UI.modal('<h3>Organizasyon kur</h3><p>Türkiye elemelerinde seçtiğin kulübün yerini alırsın. Eski kadro serbest kalır. Yeni beşin her rolden bir serbest oyuncuyla kurulur.</p><input class="input" id="orgTitle" placeholder="Kulüp adı" maxlength="32"><input type="color" id="badgeColor" value="#18b693"><select class="input" id="orgSlot">'+Qualifiers.fields.tr.map(id=>'<option value="'+id+'">'+U.esc(DB.teams.find(t=>t.id===id).name)+'</option>').join('')+'</select><select class="input" id="orgBudget"><option value="800000">800.000 $</option><option value="1500000">1.500.000 $</option><option value="2500000">2.500.000 $</option></select><button class="btn primary" data-act="createOrg">Kur ve kariyere başla</button> <button class="btn" data-act="closeModal">Vazgeç</button>')
+      const pool={teams:DB.teams.map(t=>({...t})),players:DB.players.map(p=>({...p})),mapPrefs:{},season:Game.START_YEAR,leagues:[],realCircuit:true}
+      Circuit.seed(pool)
+      const five=['duelist','controller','initiator','sentinel','flex'].map(role=>'<label>'+roleName(role)+'<select class="input" id="starter-'+role+'">'+pool.players.filter(p=>!p.teamId&&p.role===role).sort((a,b)=>b.ovr-a.ovr).map(p=>'<option value="'+U.esc(p.id)+'">'+U.esc(p.name)+' · '+p.ovr+' OVR · '+p.age+' yaş</option>').join('')+'</select></label>').join('')
+      const badges=[1,2,3,4,5,6].map(i=>'<label><input type="radio" name="emblem" value="'+i+'" '+(i===1?'checked':'')+'>'+Art.crest({name:'Kulüp',custom:true,tag:'',emblem:i,color:'#18b693'})+'</label>').join('')
+      UI.modal('<h3>Organizasyon kur</h3><p>Türkiye elemelerinde seçtiğin kulübün yerini alırsın. Eski kadro serbest kalır. Yeni beşin her rolden bir serbest oyuncuyla kurulur.</p><input class="input" id="orgTitle" placeholder="Kulüp adı" maxlength="32"><input type="color" id="badgeColor" value="#18b693"><select class="input" id="orgSlot">'+Qualifiers.fields.tr.map(id=>'<option value="'+id+'">'+U.esc(DB.teams.find(t=>t.id===id).name)+'</option>').join('')+'</select><select class="input" id="orgBudget"><option value="800000">800.000 $</option><option value="1500000">1.500.000 $</option><option value="2500000">2.500.000 $</option></select><h4>Arma</h4><div class="btn-row">'+badges+'</div><h4>İlk beş</h4>'+five+'<button class="btn primary" data-act="createOrg">Kur ve kariyere başla</button> <button class="btn" data-act="closeModal">Vazgeç</button>')
     },
     createOrg(){
       const name=UI.$('orgTitle').value.trim()
       if(!/^[\p{L}\p{N} ._-]{2,32}$/u.test(name))return UI.toast('Kulüp adını kontrol et.',false)
       if(Game.hasSave()&&!confirm('Bu yuvadaki kariyer değiştirilecek. Devam edilsin mi?'))return
-      Game.newCareer('manager',{teamId:UI.$('orgSlot').value,managerName:STATE.ms.name||'Menajer',org:{name,color:UI.$('badgeColor').value,budget:Number(UI.$('orgBudget').value)}})
+      Game.newCareer('manager',{teamId:UI.$('orgSlot').value,managerName:STATE.ms.name||'Menajer',org:{name,emblem:+document.querySelector('[name="emblem"]:checked').value,five:Object.fromEntries(['duelist','controller','initiator','sentinel','flex'].map(r=>[r,UI.$('starter-'+r).value])),color:UI.$('badgeColor').value,budget:Number(UI.$('orgBudget').value)}})
       STATE.view='hub';STATE.tab='overview';STATE.leagueRegion=null;UI.closeModal();UI.render()
     },
     startManager: function () {
@@ -12283,6 +12419,9 @@ window.STATE = {
         '<div class="form-row"><label>' + L('Aylık maaş', 'Monthly wage') + '</label><input id="of-wage" class="input" type="number" min="1000" step="100" value="' + (prior?.wage??Math.round(exp * 1.05)) + '"><div class="muted small">' + L('Beklenen:', 'Expected:') + ' ~' + U.money(exp) + '/' + L('ay', 'mo') + '</div></div>' +
         '<div class="form-row"><label>' + L('Sözleşme süresi', 'Contract length') + '</label><select id="of-years" class="input"><option value="1">1 ' + L('yıl', 'yr') + '</option><option value="2" selected>2 ' + L('yıl', 'yrs') + '</option><option value="3">3 ' + L('yıl', 'yrs') + '</option></select></div>' +
         '<div class="muted small">' + L('Bütçe:', 'Budget:') + ' ' + U.money(STATE.career.budget) + '</div><label>Galibiyet primi / Win bonus (0–5000)<input class="input" type="number" min="0" max="5000" id="winBonus" value="0"></label><div id="of-msg" class="m-msg"></div>' +
+        '<p>Temsilci · '+Review.rep(p)+'</p>'+
+        (p.teamId?'<label>Takas · oyuncu değerinin %80’i düşer<select class="input" id="exchange"><option value="">Sadece ücret</option>'+STATE.career.players.filter(a=>a.teamId===STATE.career.userTeamId&&!a.loanOwner).map(a=>'<option value="'+U.esc(a.id)+'">'+U.esc(a.name)+' · '+U.money(Math.floor(Game.valueFor(a)*.8))+'</option>').join('')+'</select></label>':'')+
+        (p.teamId&&p.contract===1&&STATE.career.phase!=='offseason'?'<label><input type="checkbox" id="precontract"> Sezon sonu ön anlaşma · bonservissiz, 2 aylık maaş imza primi, takas yok</label>':'')+
         '<div class="btn-row"><button class="btn primary" data-act="submitOffer" data-pid="' + p.id + '">' + L('Teklifi Gönder', 'Send Offer') + '</button><button class="btn ghost" data-act="closeModal">' + L('Vazgeç', 'Cancel') + '</button></div>');
       if(prior){UI.$('of-years').value=String(prior.years);UI.$('winBonus').value=prior.bonus;}
     },
@@ -12291,7 +12430,7 @@ window.STATE = {
       const fee = feeEl ? (parseFloat(feeEl.value) || 0) : 0;
       const wage = wageEl ? (parseFloat(wageEl.value) || 0) : 0;
       const yrs = yrEl ? parseInt(yrEl.value, 10) || 2 : 2;
-      const res = Review.send(d.pid, fee, wage, yrs,Number(UI.$('winBonus').value));
+      const res = Review.send(d.pid, fee, wage, yrs,Number(UI.$('winBonus').value),UI.$('exchange')?.value,UI.$('precontract')?.checked);
 
       if (res.ok) { UI.closeModal(); UI.toast(res.msg, true); UI.render(); }
       else { const m = UI.$('of-msg'); if (m) m.textContent = res.msg; else UI.toast(res.msg, false); }
@@ -12329,8 +12468,8 @@ window.STATE = {
     acceptOffer: function (d) { const res = Game.acceptOffer(d.id); UI.toast(res.msg, res.ok); UI.closeModal(); UI.render(); },
     rejectOffer: function (d) { const res = Game.rejectOffer(d.id); UI.toast(res.msg, res.ok); UI.render(); },
     setLeagueRegion: function (d) { STATE.leagueRegion = d.r; UI.render(); },
-    nextSeason: function () {
-      Game.startNextSeason(); STATE.tab = hubTab(); UI.render();
+    nextSeason: function (d) {
+      if(Game.startNextSeason(d?.id)===false)return; STATE.tab = hubTab(); UI.render();
       UI.toast(L('Yeni sezon başladı!', 'New season started!'), true);
     },
 
@@ -12404,8 +12543,10 @@ window.STATE = {
     if (fn) fn(t.dataset || {}, t);
   });
 
-  (function () {
+  document.addEventListener('DOMContentLoaded', function () {
     if (Game.hasSave()) Game.load();
     UI.render();
-  })();})();})();</script></body>
-</html>
+  });
+})();
+
+</script></body></html>

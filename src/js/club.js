@@ -48,6 +48,16 @@
     const player=Game.pl(s.mvp);
     (c.posts??=[]).unshift({won,mvp:player?.name||'',year:c.season,score:(s.teamA===c.userTeamId?s.score:s.score.slice().reverse()).join('–'),tag:Game.team(c.userTeamId).tag,serial:c.week});
     c.posts.length=Math.min(16,c.posts.length);
+    const leader=Game.pl(c.tactics?.igl)||line[0]
+    if(leader){
+      const tr='@'+leader.name+' · '+(won?'Takımın iletişimi bugün çok iyiydi. Desteğiniz için teşekkürler!':'Son haritayı tekrar inceleyeceğiz. Daha iyi döneceğiz.')
+      c.news.unshift({tr,en:tr,week:c.week,phase:c.phase,season:c.season,type:'info'})
+      const low=line.slice().sort((a,b)=>a.form-b.form)[0]
+      if(!won&&low.form<60){
+        const comment='Tribün · '+low.name+' son haftalarda zorlanıyor. Rotasyon zamanı mı?'
+        c.news.unshift({tr:comment,en:comment,week:c.week,phase:c.phase,season:c.season,type:'info'})
+      }
+    }
   }
   function week(c){
     for(const p of c.academy||[]){
@@ -101,7 +111,9 @@
     else if(k==='stripe')c.stripe=!c.stripe;
     else if(k==='camp'){
       if(c.budget<12000)return UI.toast('Kamp için 12.000 $ gerekiyor.',false);if(chemistry(c,Game.lineupFor(c.userTeamId))>=100)return UI.toast('Uyum zaten 100.',false);
-      Office.post(c,-12000,'Takım kampı');c.camp=c.season+'-'+c.week;c.links??={};
+      const city=['İstanbul','Berlin','Seul'][i]||'İstanbul',fee=[12000,22000,32000][i]||12000;
+      if(c.budget<fee)return fail();
+      Office.post(c,-fee,'Takım kampı · '+city);if(i===1)for(const p of roster)p.form=Math.min(100,p.form+3);if(i===2)for(const p of roster)p.xp=(p.xp||0)+8;c.camp=c.season+'-'+c.week;c.links??={};
       roster.forEach((a,j)=>roster.slice(j+1).forEach(b=>c.links[key(a,b)]=Math.min(100,bond(c,a,b)+6)));
     }
     Office.refresh();
@@ -128,7 +140,7 @@
       <section class="card"><div class="eyebrow">${L('TAKIM UYUMU','CHEMISTRY')} · ${chemistry(c,Game.lineupFor(c.userTeamId))}/100</div>
       <h2>${L('Oyuncu profilleri','Player profiles')}</h2>
       ${roster.map(p=>`<div class="club-row">${UI.avatarFor(p)}${button('profile',p.id,U.esc(p.name))} ${UI.roleTag(p.role)} ${UI.ovrBadge(p.ovr)}</div>`).join('')}
-      ${manager?button('camp',0,L('Takım kampı · +6 uyum · 12.000 $','Team camp · +6 bonds · $12,000')):''}</section>
+      ${manager?'<h4>Bootcamp · +6 uyum</h4><div class="btn-row">'+button('camp',0,'İstanbul · $12K')+button('camp',1,'Berlin · +3 form · $22K')+button('camp',2,'Seul · +8 XP · $32K')+'</div>':''}</section>
       ${manager?`<section class="card"><h3>${L('Forma ve sponsor','Kit & sponsor')}</h3>${kit(c)}
       <div class="coach">${colors.map((color,i)=>button('kit',i,`<span style="color:${color}">●</span>`)).join('')}${button('stripe',0,L('Çizgiler','Stripes'))}</div>
       <p>${L('Sezonluk anlaşma · peşin + seri galibiyeti başına','Season deal · upfront + per series won')}</p>
